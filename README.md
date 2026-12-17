@@ -1,6 +1,7 @@
 # Regular Approximation of Leaktight Probabilistic Automata
 
-**HelinZhao** · Beijing Starixs Technology Co., Ltd. · [ORCID 0009-0009-9979-1722](https://orcid.org/0009-0009-9979-1722)
+[Helin Zhao](https://orcid.org/0009-0009-9979-1722)<br>
+Beijing Starixs Technology Co., Ltd.
 
 [Read the paper](RegularApproximation.pdf) · [LaTeX source](paper/main.tex) · [Python implementation](code/README.md) · [Lean proofs](lean/README.md)
 

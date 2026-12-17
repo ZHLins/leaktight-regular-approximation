@@ -1,31 +1,18 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[inner=27mm,outer=27mm,top=26mm,bottom=26mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor,booktabs,array,fancyhdr}
+\usepackage[a4paper,margin=27mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \DeclareMathSizes{10}{10}{8}{6}
-\definecolor{ink}{RGB}{18,49,76}
-\definecolor{teal}{RGB}{0,96,101}
-\definecolor{light}{RGB}{230,244,242}
-\definecolor{pale}{RGB}{233,240,248}
-\usepackage[unicode,colorlinks=true,linkcolor=ink,urlcolor=teal,citecolor=teal,bookmarksopen=true,bookmarksnumbered=true]{hyperref}
-\hypersetup{pdftitle={Regular Approximation of Leaktight Probabilistic Automata},pdfauthor={HelinZhao},pdfsubject={Finite automata and products of stochastic matrices},pdfkeywords={leaktight probabilistic automata, regular approximation, Beijing Starixs Technology Co., Ltd.}}
+\usepackage[unicode,hidelinks,bookmarksopen=true,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Regular Approximation of Leaktight Probabilistic Automata},pdfauthor={Helin Zhao},pdfsubject={Finite automata and products of stochastic matrices},pdfkeywords={leaktight probabilistic automata, regular approximation, Beijing Starixs Technology Co., Ltd.}}
 \newcommand{\authorORCID}{0009-0009-9979-1722}
 \hypersetup{pdfinfo={ORCID={https://orcid.org/\authorORCID}}}
-\setlength{\parindent}{1.1em}
-\setlength{\parskip}{1pt plus .4pt}
 \setlength{\emergencystretch}{1.7em}
-\linespread{1.003}
 \raggedbottom
 \clubpenalty=7000 \widowpenalty=7000 \displaywidowpenalty=7000
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\color{ink}\small\sffamily Regular approximation of leaktight automata}
-\fancyhead[R]{\color{teal}\small\thepage}
-\fancyfoot{}
-\renewcommand{\headrulewidth}{.35pt}
-\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\color{teal}\small\thepage}}
+\pagestyle{plain}
+\setlength{\skip\footins}{14pt plus 3pt minus 2pt}
 \setcounter{tocdepth}{1}
-\newtheoremstyle{paper}{7pt plus 2pt}{6pt plus 2pt}{\itshape}{}{\color{ink}\bfseries}{.}{.5em}{}
-\theoremstyle{paper}
+
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -42,21 +29,18 @@
 \newcommand{\id}{I}
 \newcommand{\Gplus}{G_{+}}
 \newcommand{\rec}{\operatorname{Rec}}
-\newcommand{\keyphrase}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\keyphrase}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+
+\title{Regular Approximation of Leaktight\\Probabilistic Automata}
+\author{Helin Zhao\thanks{\href{https://orcid.org/\authorORCID}{https://orcid.org/\authorORCID}}\\
+  \normalsize Beijing Starixs Technology Co., Ltd.}
+\date{}
+
 \begin{document}
-\thispagestyle{first}
-\pdfbookmark[0]{Regular approximation of leaktight probabilistic automata}{paperstart}
-\noindent{\color{teal}\sffamily\small AUTOMATA THEORY\hfill RESEARCH MANUSCRIPT}\par
-\vspace{-4pt}\noindent{\color{teal}\rule{\textwidth}{.7pt}}\par
-\vspace{7pt}
-\noindent{\color{ink}\fontsize{22}{25}\selectfont\bfseries
-Regular Approximation of Leaktight\\[2pt] Probabilistic Automata\par}
-\vspace{6pt}
-\noindent{\color{ink}\bfseries HelinZhao}\hspace{.85em}{\color{teal}\rule[-1.7pt]{.45pt}{10pt}}\hspace{.85em}{\color{teal}\sffamily Beijing Starixs Technology Co., Ltd.}%
-\hfill{\sffamily\small\href{https://orcid.org/\authorORCID}{ORCID \authorORCID}}\par
-\vspace{8pt}
-\begingroup\small
-\noindent\textbf{\color{teal}Abstract.}
+\pdfbookmark[0]{Regular Approximation of Leaktight Probabilistic Automata}{paperstart}
+\maketitle
+
+\begin{abstract}
 We characterize the finite stochastic transition tables whose word products
 can be approximated uniformly by a deterministic finite automaton with matrix
 outputs. This is possible at every positive accuracy exactly when the table
@@ -70,7 +54,8 @@ Our construction gives a finite cover by marked products of support
 languages. Each member has a common subsequence representative that preserves
 the support and approximates every row. The length bound is polynomial
 in the logarithm of the inverse accuracy for a fixed table.
-\par\endgroup
+\end{abstract}
+
 \input{intro}
 \input{algebra}
 \input{approximation}

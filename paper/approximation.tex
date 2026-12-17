@@ -54,15 +54,11 @@ Submultiplicativity gives \eqref{eq:changed}.
 
 \begin{figure}[ht]
 \centering
-\setlength{\fboxsep}{5pt}
-\newcommand{\panel}[3]{\colorbox{#1}{\makebox[#2][c]{\strut$#3$}}}
-\panel{pale}{.258\linewidth}{B_1\cdots B_K}\hspace{3pt}%
-\panel{light}{.278\linewidth}{M\ \longmapsto\ N}\hspace{3pt}%
-\panel{pale}{.258\linewidth}{B'_1\cdots B'_K}\par
-\smallskip
-\makebox[.30\linewidth]{\small transient mass $\le\rho^K$}%
-\makebox[.32\linewidth]{\small preserve each class}%
-\makebox[.30\linewidth]{\small contraction $\le\rho^K$}
+\begin{tabular}{ccc}
+$B_1\cdots B_K$ & $M\longmapsto N$ & $B'_1\cdots B'_K$ \\[3pt]
+\small transient mass $\le\rho^K$ & \small preserve each class &
+\small contraction $\le\rho^K$
+\end{tabular}
 \caption{The prefix controls where the distribution lies. The suffix
 controls differences inside a closed class. The length of the middle
 does not enter either estimate.}\label{fig:middle}
