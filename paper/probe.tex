@@ -1,0 +1,304 @@
+\section{Online memory for a single charge}\label{sec:probe}
+
+One can ask how much information must survive each input letter if the
+entry of interest is revealed only later. A finite-state approximation
+gives an upper bound. The converse needs some care because the recorder
+may use a public clock and may be designed anew for each horizon.
+
+\subsection{The task and its memory cost}
+
+Adjoin to $A$ an idle symbol $\bot$ and a distinct query $q_{ij}$ for each
+$(i,j)\in Q^2$. For $x\in(A\cup\{\bot\})^*$ write $\bar x$ for the word
+obtained by erasing the idle symbols. Define the charge $f$ on event
+strings by
+\[
+   f(x)=0,\qquad f(xq_{ij}z)=\frac{P_{\bar x}(i,j)}{d},
+\]
+where $z$ is arbitrary and may contain further queries.
+Equivalently, choose $i$ uniformly, start at $(i,i)$ and evolve the second
+coordinate by the input matrices. The first query tests equality with the
+current pair and freezes the resulting bit. The target $f$ is its expectation.
+
+Fix a total horizon $H$, including queries, and a failure budget
+$0\le\beta\le1$. A recorder has a finite set $S$ of persistent states
+and a random tape $\xi$ drawn independently of the input. Its initial state
+may depend on $\xi$. Its state and readout satisfy
+\[
+ s_\xi(ue)=F_{\xi,|u|}(s_\xi(u),e),\qquad
+ y_\xi(u)=G_{\xi,|u|}(s_\xi(u))
+\]
+for every event $e$. The maps may depend on $H,\beta,P,\varepsilon$.
+Only the persistent record is charged. In particular, access to the
+time and the tape is free. For every fixed $u$ of length at most $H$,
+the event $|y_\xi(u)-f(u)|>\varepsilon$ must be measurable and have
+probability at most $\beta$. This guarantee is per input.
+Write $B_{\mathrm{live}}(H,\beta)$ for the least integer $B\ge0$ allowing
+$|S|\le 2^B$, with $P,\varepsilon$ fixed.
+
+An arbitrary probability space for the tape gives the same optimum as
+a finite tape for fixed $H$. Partition it by the vector of failures on all
+strings of length at most $H$. These finitely many measurable cells admit
+one representative per nonempty cell, weighted by the cell probability.
+Using the original maps on these tapes preserves every failure probability
+and the state set. In particular a zero-failure recorder can be made
+deterministic at each horizon.
+
+\begin{theorem}\label{thm:probe}
+For a leaktight table and any $\varepsilon>0$, a single deterministic
+finite-state recorder suffices for all horizons with zero failure.
+For a table with a leak and $0<\varepsilon\le 1/(256d^2)$, uniformly
+for integers $H\ge1$ and $0\le\beta\le1$,
+\begin{equation}\label{eq:probe-cost}
+  1+B_{\mathrm{live}}(H,\beta)
+  =\Theta_{P,\varepsilon}\!\left(
+       1+\ln\!\left(1+\min\{H,\ln(1/\beta)\}\right)\right),
+\end{equation}
+with $\ln(1/0)=+\infty$. For any fixed expression for a leak witness
+whose maximum nesting depth of stabilization is $h$, one also has
+\begin{equation}\label{eq:probe-exact}
+ B_{\mathrm{live}}(H,0)
+ \ \ge\ \log_2 H-h\log_2(1+\ln H)-O(1).
+\end{equation}
+The additive constant may depend on the table and the chosen expression.
+Thus at the specified small accuracy, bounded zero-failure memory over
+all horizons characterizes leaktightness.
+\end{theorem}
+
+For example, the memory plus one for a leaky table stays bounded for
+fixed positive $\beta$, grows as $1+\ln(1+\ln H)$ for $\beta=H^{-a}$,
+and as $1+\ln H$ for $\beta=\exp(-H^a)$, for fixed $a>0$.
+A double logarithm of inverse failure probability also occurs in
+multiplicative approximate counting~\cite{NelsonYu}. Here the test is
+additive and the lower bound must work for each table with a leak.
+
+\subsection{Upper bounds}
+
+In the leaktight case apply Theorem~\ref{thm:matrix} with entrywise
+precision $d\varepsilon$. Ignore idle events. At the first query, freeze
+the selected output divided by $d$. This adds only finitely many states.
+
+For an arbitrary table there are two strategies. First take
+$N=\lceil(H+1)/\varepsilon\rceil$. Store a matrix on the grid
+$\{0,1/N,\ldots,1\}$, initially $I$. Multiply on the right by the next
+matrix and round every entry down. On idle events use $I$.
+The stored matrix is entrywise below or equal to the true product.
+Multiplication preserves each row's mass deficit and rounding increases
+it by at most $d/N$. Hence after at most $H$ steps the error in any entry,
+divided by $d$, is at most $H/N$. At the first query, keep just the chosen
+grid value and ignore all later events. Before a query the output is zero.
+The state count is at most $(N+1)^{d^2}+N+1$.
+
+Second, for $\beta>0$, simulate
+\[
+ m=\left\lceil \frac{\ln(2/\beta)}{2\varepsilon^2}\right\rceil
+\]
+independent copies of the pair process above and average the frozen
+bits. Hoeffding's inequality~\cite{Hoeffding} bounds the failure probability
+on each input by $2\exp(-2m\varepsilon^2)\le\beta$. It suffices to keep
+the counts in $Q^2$ and the two absorbing states. Conditional on any
+labeled configuration, each state's occupants independently redistribute
+according to the same transition row, so the law of the next counts
+depends only on the current counts. These transitions can be sampled
+from independent portions of the tape indexed by time. The state count
+is at most $(m+1)^{d^2+2}$. Taking the cheaper strategy gives the upper
+bound in~\eqref{eq:probe-cost}.
+
+\subsection{Short words at every sufficiently large scale}
+
+We need a word whose repetitions distinguish
+widely separated counts and whose length permits all these repetitions
+within the given horizon.
+
+\begin{lemma}\label{lem:probe-levels}
+Fix an expression of stabilization depth $h$ for a leak witness.
+There are $C\ge1$ and $N_0$ such that for every integer $N\ge N_0$
+some word $w$ and integer $T$ satisfy
+\[
+ N\le T\le CN,\qquad |w|\le C(1+\ln N)^h .
+\]
+Whenever $0\le a<b\le T$ are integers with $b-a\ge T/4$,
+\begin{equation}\label{eq:probe-separated}
+ \max_{i,j}\left|(P_w^a-P_w^b)(i,j)\right|\ \ge\ \frac{1}{64d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Locating a change in multiplicity.}
+Use the expression in the extended monoid from Theorem~\ref{thm:fgko}.
+For its value $(L,E)$, interpret each letter by its matrix, the empty
+word by $I$ and multiplication by matrix multiplication. Initially erase
+all stabilization operators, leaving their arguments in place. Then
+activate them one occurrence at a time in postorder, interpreting
+an active stabilization of $X$ by $\lim_{n\to\infty}X^n$.
+When it is activated, its argument has its fully evaluated low support,
+which is idempotent. By Lemma~\ref{lem:factorial} the limit exists with
+exponential convergence and has the stabilized support.
+The initial and final matrices have supports $E$ and $L$, respectively.
+
+Write $c(M)$ for the multiplicity of the eigenvalue $1$ of a stochastic
+matrix $M$. It equals the number of closed classes. The leak witness
+makes this number strictly greater at the final matrix than at the initial
+one by Lemma~\ref{lem:trace-drop}. Hence at some activation it increases.
+The ancestors of that occurrence still have all their stabilizations
+inactive, so this step has the form
+\[
+ M_j=U X^{j+1} V\quad(j\ge0),\qquad
+ M_\infty=U\left(\lim_{k\to\infty} X^k\right)V,\qquad
+ m=c(M_0)<c(M_\infty).
+\]
+Here $U,V$ are fixed products, possibly empty. Each finite $M_j$ has the
+same support as $M_0$ and hence the same $c$. Moreover for some $D>1$,
+entrywise,
+\begin{equation}\label{eq:probe-comparable}
+ D^{-1}M_j\le M_{j+1}\le D M_j.
+\end{equation}
+Indeed $X$ and $X^2$ have identical support and hence comparable entries.
+Multiply the corresponding inequalities on the left by $UX^j$ and on
+the right by $V$.
+
+\emph{Realizing the matrices by words.}
+For any fixed $b_0,K>0$ and integer $n\ge1$, each $M_j$ with
+$j\le Kn$ can be approximated within $e^{-b_0 n}$ in row norm by a word
+of length $O(n^h)$, uniformly in $j$. To see this, allow the selected
+occurrence to use $j+1$ copies, each other active stabilization its limit,
+and each inactive occurrence one copy. Induct on the expression with
+its local depth in place of $h$. The claim is exact on leaves. At a
+product concatenate the approximations, increasing the requested
+exponent in the two children to absorb a factor of two. At an active
+limit choose $\lceil c n\rceil$ repetitions for a sufficiently large
+constant $c$ so the tail is at most $e^{-b_0n}/2$. All limits used here
+are of fixed matrices, since the selected occurrence has no active
+ancestor. At either kind of repetition there are at most $C_1n$ copies.
+Choosing the child's exponent $b_1$ with
+$C_1n e^{-b_1n}\le e^{-b_0n}/2$ for every $n\ge1$ bounds the accumulated
+product error by telescoping. The length gains at most one power of $n$
+per nested stabilization. This proves the claim.
+
+\emph{Choosing the scale.}
+Write
+\[
+ \det((1+s)I-M)=\sum_{k=0}^d a_k(M)s^k.
+\]
+Each coefficient is nonnegative on stochastic matrices. Indeed it is a
+sum of principal minors of $I-M$. Each such minor is $\det(I-Z)$ for a
+substochastic principal submatrix $Z$, and $\det(I-tZ)$ is positive for
+$0\le t<1$ by invertibility and continuity from $t=0$. Each coefficient
+is affine separately in each row. If a probability row $y$ satisfies
+$y\le D x$, then $x=D^{-1}y+(1-D^{-1})z$ for a probability row $z$.
+Replacing $x$ by $y$ therefore increases a coefficient by at most a
+factor $D$. Applying this one row at a time in both directions
+in~\eqref{eq:probe-comparable} gives
+\[
+ D^{-d} a_k(M_j)\le a_k(M_{j+1})\le D^d a_k(M_j).
+\]
+
+Let $\Delta_j$ be the least modulus of a root of
+$p_j(s)=s^{-m}\det((1+s)I-M_j)$. These monic polynomials have degree
+$d-m>0$ and positive constant terms. Since $a_m(M_\infty)=0$, polynomial
+dependence on the entries and exponential convergence give
+\[
+ \Delta_j^{d-m}\le a_m(M_j)\le C_2\rho^j\qquad(0<\rho<1).
+\]
+On the other hand, factoring $p_j(s)/p_j(0)$ over $\mathbb C$ gives
+\[
+ \frac{a_{m+k}(M_j)}{a_m(M_j)}
+ \le \binom{d-m}{k}\Delta_j^{-k}.
+\]
+If $\Delta_{j+1}<\Delta_j$, substitute a least-modulus root into
+$p_{j+1}$, isolate the constant term and use the coefficient comparison.
+This gives
+\[
+ 1\le D^{2d}\sum_{k=1}^{d-m}\binom{d-m}{k}
+       (\Delta_{j+1}/\Delta_j)^k
+ \le 2^dD^{2d}\Delta_{j+1}/\Delta_j.
+\]
+Consequently $\Delta_j\le C_3\Delta_{j+1}$ for all $j$, with
+$C_3=2^dD^{2d}$.
+
+For $N$ sufficiently large let $j$ be the first index with
+$\Delta_j\le 1/(4N)$. Then $j>0$, $j=O(1+\ln N)$ and
+$\Delta_j>1/(4C_3N)$. Taking $T=\lfloor1/(4\Delta_j)\rfloor$ gives
+$N\le T\le C_3 N$ and
+$1/5\le T\Delta_j\le 1/4$ for $N\ge5$.
+
+\emph{Separation.}
+Choose an eigenvalue $\lambda$ of $M_j$ with $|1-\lambda|=\Delta_j$.
+Stochasticity gives $|\lambda|\le1$, so for $k\le T$,
+$|1-\lambda^k|\le k\Delta_j\le1/4$. Thus
+\[
+ |\lambda^a-\lambda^b|
+  =\Delta_j\left|\sum_{k=a}^{b-1}\lambda^k\right|
+  \ge \tfrac34(b-a)\Delta_j\ge \tfrac3{80}.
+\]
+Apply $M_j^a-M_j^b$ to a right eigenvector of maximum coordinate modulus
+one. Some matrix entry has modulus at least $3/(80d)$.
+Use the realization estimate with $n=\lceil1+\ln N\rceil$ and fixed
+$K,b_0$ large enough to obtain
+$\rn{P_w-M_j}\le 1/(128dT)$. Telescoping the two powers
+costs at most $(a+b)/(128dT)\le 1/(64d)$ in any entry. This leaves
+more than $1/(64d)$ and proves~\eqref{eq:probe-separated}.
+\end{proof}
+
+\subsection{From separated powers to a memory lower bound}
+
+We give the one-dimensional counting argument, following the potential
+method of Wang~\cite{Wang}. Let $|u|_1$ be the number of ones in a binary word.
+
+\begin{lemma}\label{lem:probe-count}
+Consider a deterministic recorder on $T\ge1$ binary positions with at
+most $W$ states at each position and arbitrary time-dependent transitions.
+If two words reaching the same final state always have counts differing
+by less than $T/4$, then $T\le4W$.
+\end{lemma}
+
+\begin{proof}
+Put $m=\lfloor T/2\rfloor$. For $m\le t\le T$ and $0\le x\le m$ let
+$p_t(x)$ be the largest $|u|_1$ over pairs $u,v$ of length $t$ with the
+same state and $|v|_1\le x$. The maximum exists and is at least $x$.
+Appending zero shows $p_{t+1}(x)\ge p_t(x)$. If equality holds, choose
+a maximizing pair at time $t$. The smallest count at its state must be
+$x$. Otherwise a word with count below $x$ at that state, paired with
+$u$ and followed on both sides by one, forces a strict increase. Thus at
+most $W$ values of $x$ can have equality in each step. Summing the
+increases yields
+\[
+ (T-m)(m+1-W)\le \sum_{x=0}^m (p_T(x)-p_m(x))
+       \le (m+1)T/4.
+\]
+Since $T-m\ge T/2$, this gives $W\ge(m+1)/2\ge T/4$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:probe}]
+Fix an expression for a leak witness, available by
+Theorem~\ref{thm:fgko}, and use $C,N_0$ from Lemma~\ref{lem:probe-levels}.
+Encode each binary one by $w$ and each zero by $|w|$ idle events.
+If
+\begin{equation}\label{eq:probe-fit}
+ T|w|+1\le H,\qquad 2^T d^2\beta<1,
+\end{equation}
+the union bound gives a single tape on which all $2^T$ encoded strings
+of length $T$ in bits, each followed by any one of the $d^2$ queries,
+are answered correctly. Fix that tape. At any given block boundary all
+histories have the same time, so each block induces a deterministic
+transition at its layer. If two final pre-query states coincide, each
+common query produces the same output. Counts $a,b$ differing by at least
+$T/4$ would admit a query separating their charges by at least
+$1/(64d^2)>2\varepsilon$, by~\eqref{eq:probe-separated}. Hence
+Lemma~\ref{lem:probe-count} gives $T\le4\cdot 2^B$ for every feasible
+$B$.
+
+Put $\ell=\ln(1/\beta)$ with the convention in the theorem, and take
+\[
+  N=\left\lfloor c\min\left\{\frac{H}{(1+\ln H)^h},\ell\right\}\right\rfloor
+\]
+with $0<c<1$ such that $cC^2\le1/2$ and $cC\ln2\le1/2$.
+For sufficiently large $R=\min\{H,\ell\}$, this $N$ is at least $N_0$
+and~\eqref{eq:probe-fit} holds. Indeed the encoded length before the
+query is at most $C^2N(1+\ln N)^h\le H/2$, and for finite $\ell$ the
+failure sum is at most $d^2e^{-\ell/2}$. For $\beta=0$ it is zero.
+Thus $B\ge\log_2 N-2$. At zero failure this gives~\eqref{eq:probe-exact}
+after enlarging the constant for bounded horizons. In general,
+$H/(1+\ln H)^h\ge \sqrt H$ for sufficiently large $H$, so
+$N\ge c\sqrt R/2$ for large $R$. This proves the lower bound
+in~\eqref{eq:probe-cost}, since for bounded $R$ the added one suffices.
+\end{proof}

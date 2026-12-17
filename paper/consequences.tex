@@ -1,0 +1,86 @@
+\section{Consequences for languages and finite monoids}\label{sec:consequences}
+
+\subsection{Separators and values}
+
+Let $\mathcal B_s$ be the Boolean algebra of all support languages.
+Its polynomial closure consists of finite unions of marked products
+$U_0a_1U_1\cdots a_mU_m$ with $U_i\in\mathcal B_s$ and $a_i\in A$.
+
+\begin{proposition}\label{prop:poly}
+Under the hypotheses of Corollary~\ref{cor:csl} the separator can
+be taken in the polynomial closure of $\mathcal B_s$. If $s(A^*)$
+is aperiodic, the approximating machine in Theorem~\ref{thm:matrix}
+can be chosen so that the language of words reaching each state is
+star-free.
+\end{proposition}
+\begin{proof}
+Use Theorem~\ref{thm:cover} with accuracy $\min\{1,y/4\}$.
+Take the union of the patterns whose representative $r$ satisfies
+$f(r)>x+y/2$. A word of value at least $x+y$ belongs to a pattern
+and every pattern containing it qualifies. A word of value at most
+$x$ belongs to none of the qualifying patterns. This construction
+uses only a positive union even if the patterns overlap.
+
+If every element of the support monoid has eventually constant powers,
+all support languages are star-free by Sch\"utzenberger's theorem
+\cite{Schutz}. So are the patterns. For a cover $\mathcal U$ at the
+requested accuracy, take as state after $w$ the vector of languages
+$(w^{-1}U)_{U\in\mathcal U}$, where $w^{-1}U=\{z:wz\in U\}$.
+There are finitely many such states by regularity, and a letter acts
+by taking another left quotient. Membership at the empty word recovers
+all cover tests. Representatives can thus be used as before.
+
+For each state and each distinct state choose a coordinate and suffix
+$z$ distinguishing them. The corresponding test on $w$ is membership
+in $U/z=\{w:wz\in U\}$ or its complement. Right quotients preserve
+star-freeness, for example by using an aperiodic recognizing monoid
+and changing its accepting subset. The finite intersection of the
+chosen tests is exactly the desired state language.
+\end{proof}
+
+For the value problem, let $v_q$ be the reachable representatives of
+Theorem~\ref{thm:matrix} and put $m=\max_q f(v_q)$. Then
+\[
+              m\le\sup_{w\in A^*} f(w)\le \min\{1,m+\ep\}.
+\]
+This gives both an interval for the value and an actual word attaining
+the lower endpoint. The construction makes no decision about equality
+of the value with an arbitrary prescribed cut-point.
+
+\subsection{The free profinite monoid}
+
+Let $\widehat{A^*}$ be the closure of the diagonal image $\iota(A^*)$
+in the product of the discrete finite monoids indexed by all morphisms
+from $A^*$ to finite monoids, taking representatives up to isomorphism.
+The multiplication is coordinatewise. This is the usual free profinite
+monoid \cite{Pin}. Its coordinates use finite monoids, in contrast to
+the stochastic tests in the prostochastic construction of
+\cite{Fijalkow17}.
+
+\begin{corollary}\label{cor:prof}
+Leaktightness is equivalent to the existence of a continuous monoid
+morphism $\Phi:\widehat{A^*}\to\mathcal S$ with
+$\Phi(\iota(w))=P_w$. Such a morphism is unique and onto.
+\end{corollary}
+\begin{proof}
+Condition \eqref{eq:uniform} is equivalent to the existence at every
+accuracy of a finite monoid morphism on whose fibres the matrices have
+diameter below that accuracy. In one direction take the transition
+monoid of an approximating machine at a third of the accuracy. In the
+other direction use right multiplication in the finite image and
+read out one representative per fibre, with half the requested accuracy.
+
+For accuracies $2^{-n}$, let the corresponding representative readouts
+depend on their single coordinates in $\widehat{A^*}$. They are
+continuous and uniformly Cauchy on $\iota(A^*)$. The same bounds hold
+on its closure by continuity, hence they have a continuous uniform
+limit. It extends the table and preserves multiplication by density.
+Its image is compact and contains all word matrices, so it is onto.
+Density also gives uniqueness.
+
+Conversely, for each $\ep>0$ the set of pairs whose images under
+$\Phi$ have distance at least $\ep$ is compact.
+The open sets on which one coordinate differs cover it. A finite
+subcover gives a finite product morphism with the required fibre
+bound, using $\ep/2$ if necessary. Apply Theorem~\ref{thm:matrix}.
+\end{proof}

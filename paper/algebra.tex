@@ -1,0 +1,153 @@
+\section{Support pairs and the lower bound}\label{sec:algebra}
+
+For a relation $L$ write $iLj$ for $(i,j)\in L$. Every nonempty
+path in an idempotent relation can be shortened to one edge. Thus every
+state has an edge to a recurrent state, and each closed class induces
+the complete relation, loops included. For such $L$ define
+\[
+ iL^\#j\quad\Longleftrightarrow\quad iLj\ \text{and}\ j\in\rec(L),
+\]
+where $\rec(L)$ is the set of recurrent states. We have
+$L^\#L=LL^\#=(L^\#)^2=L^\#$. Indeed, every successor of a recurrent
+state is in its class, and every retained edge may be prolonged by a
+loop at its endpoint.
+
+\subsection{The extended Markov monoid}
+
+Following Fijalkow, Gimbert, Kelmendi and Oualhadj (FGKO) \cite{FGKO},
+generate $\Gplus$ from $(I,I)$ and $(s(a),s(a))$ for $a\in A$ by
+componentwise multiplication and the operation
+\[
+      (L,E)^\#=(L^\#,E)\qquad\text{if }(L,E)^2=(L,E).
+\]
+Here $I$ also denotes the identity relation. Every element satisfies
+$L\subseteq E$, and neither relation has an empty row. Each ordered
+pair of states has three possible membership patterns, whence
+$|\Gplus|\le 3^{d^2}$. We call $L$ the lower relation and $E$ the
+upper relation. A \emph{leak witness} is an idempotent pair $(L,E)$
+with $r,t\in\rec(L)$ such that $rEt$ and $\neg rLt$.
+
+\begin{theorem}[{\cite[Theorem 4.1]{FGKO}}]\label{thm:fgko}
+The table is leaktight if and only if $\Gplus$ contains no leak witness.
+\end{theorem}
+
+We include the argument to specify the probability estimates used
+later. It works for real transition tables. The only fixed-matrix fact
+required is Lemma~\ref{lem:factorial}, whose proof does not use this theorem.
+
+\keyphrase{From a witness to a leak}
+Every generated pair $(L,E)$ is realized by a sequence of words $v_n$
+such that $s(v_n)=E$ for all $n$ and $P_{v_n}\to X$ with $\supp X=L$.
+The claim holds for generators, and concatenation realizes products by
+continuity. For stabilization the argument pair is idempotent.
+Thus $X^m\to\omega(X)$ with support $L^\#$.
+Choose increasing $n_m$ so that
+$\rn{P_{v_{n_m}}^m-X^m}<1/m$. The word $v_{n_m}^m$ still has
+support $E$. This proves the claim by induction. For a leak witness
+apply the same powering once to the realizing sequence of the witness
+itself. The limit $\omega(X)$ is idempotent and preserves the recurrent
+classes of $L$, so the edge $rEt$ disappears as required.
+
+\subsection{Decomposition trees}
+
+A leaf reads a letter or the empty word and has its generator as label.
+An internal node reads the concatenation of the words of its children,
+in order. A binary node takes the product of the labels. A node of arity
+at least three, called a wide node, requires all child labels to equal a common idempotent
+$e$ and takes label $e^\#$. The height of a leaf is zero.
+No uniqueness of this tree or its root label is imposed.
+
+\begin{theorem}[Stabilization tree bound]\label{thm:height}
+Let $M$ be a finite monoid with an operation sending each idempotent $e$
+to an idempotent $e^\#$ such that $e^\#e=ee^\#=e^\#$.
+For any assignment of letters to $M$, every word has a tree of height
+at most $3|M|-1$ under the rules above.
+In particular, for $\Gplus$ one may take
+\begin{equation}\label{eq:height}
+                    H=3|\Gplus|-1.
+\end{equation}
+\end{theorem}
+The strict bound for stabilization monoids is stated in
+\cite[Theorem 3.14]{FGKO}. Appendix~\ref{sec:height} supplies a proof
+under the displayed absorption laws. For the qualitative implication
+of Theorem~\ref{thm:matrix}, any uniform finite height would suffice.
+
+\subsection{What the absence of a witness buys}
+
+Assume for now that $\Gplus$ contains no leak witness.
+The following observation will be used both to propagate lower bounds
+and to contract differences of probability distributions.
+
+\begin{lemma}\label{lem:columns}
+Fix an idempotent pair $(L,E)$. If $t\in\rec(L)$ and $tEq$,
+then $qLt$. Consequently $\rec(L)\subseteq\rec(E)$,
+every closed class $C$ of $E$ has a state $t_C$ with $iLt_C$ for
+all $i\in C$, and each state has an $L$-edge into $\rec(E)$.
+\end{lemma}
+\begin{proof}
+Choose an $L$-recurrent successor $r$ of $q$. Then $tEr$.
+Absence of a witness gives $tLr$, hence $rLt$ by recurrence and
+idempotence. Thus $qLt$. In particular every $E$-successor of $t$
+can return to $t$, proving the inclusion. A closed class $C$ of $E$
+is closed under $L$ and contains some $t_C\in\rec(L)$.
+Now $t_CEi$ for all $i\in C$, so the first assertion gives the
+common column. Finally, an $L$-recurrent successor of any state is
+also $E$-recurrent.
+\end{proof}
+
+Put $p=\min(\{1\}\cup\{P_a(i,j):P_a(i,j)>0\})$ and $b_h=p^{2^h}$.
+Say that $X$ \emph{satisfies the bounds at height $h$ for $(L,E)$} when
+\begin{equation}\label{eq:quality}
+     \supp X=E,\qquad iLj\ \Longrightarrow\ X(i,j)\ge b_h .
+\end{equation}
+This is a property of a stochastic matrix. It makes no assertion
+about the existence of a tree for a particular word representing it.
+
+\begin{lemma}[Node bounds, cf.\ {\cite[Lemma 3.15]{FGKO}}]\label{lem:node}
+At every node of every legal tree of height at most $h$, the matrix of
+the word at that node satisfies \eqref{eq:quality} for the node's label.
+More generally, if $X,Z$ satisfy the bounds at height $h$ for the
+same idempotent pair $(L,E)$ and $M$ is stochastic with support $E$,
+then $XMZ$ satisfies the bounds at height $h+1$ for $(L^\#,E)$.
+\end{lemma}
+\begin{proof}
+For the second assertion the support is $E^3=E$.
+If $iL^\#t$, then $X(i,t)\ge b_h$. For every $q$ with $M(t,q)>0$
+Lemma~\ref{lem:columns} gives $qLt$, so $Z(q,t)\ge b_h$. Hence
+\[
+ (XMZ)(i,t)\ \ge\ X(i,t)\sum_q M(t,q)Z(q,t)
+         \ \ge\ b_h^2=b_{h+1}.
+\]
+The whole middle row contributes. There is no loss proportional to
+the number of middle factors.
+
+For the first assertion proceed by induction from the leaves.
+The bounds weaken with height. At a binary node use one intermediate
+state witnessing the lower product edge and multiply the two lower
+bounds. At a wider node the product of the interior children has
+support $E$ by idempotence. Apply the second assertion to the first
+child, that product and the last child. Exact support at a binary node
+follows from nonnegativity.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:fgko}]
+Suppose there is a leak $P_{w_n}\to Y$ but no algebraic witness.
+Write $R=\supp Y$. Choose bounded-height trees with root labels
+$(L_n,E_n)$ from Theorem~\ref{thm:height}. For all sufficiently large
+$n$ one has
+\[
+             L_n\subseteq R\subseteq E_n .
+\]
+Indeed, every entry tending to zero eventually falls below $b_H$,
+and every positive limit entry is eventually positive. Both tests
+are simultaneous because $Q$ is finite.
+
+Fix one such $n$. In the finite monoid take a positive idempotent power
+of $(L_n,E_n)$, say $(L,E_n)$, using $E_n^2=E_n$. Such a power exists
+by eventual periodicity and $L\subseteq R$ by $R^2=R$.
+The $R$-classes of the two leak states $r,t$ are distinct and closed
+under $L$. Choose $L$-recurrent states $r',t'$ in those classes,
+respectively. Then $r'Er$ and $tEt'$ with $E=E_n$.
+Since $rEt$, transitivity gives $r'Et'$, whereas $\neg r'Lt'$.
+This is a leak witness, a contradiction.
+\end{proof}

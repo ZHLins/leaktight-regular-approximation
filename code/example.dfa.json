@@ -1,0 +1,258 @@
+{
+  "status": "ok",
+  "symbols": [
+    "a",
+    "b"
+  ],
+  "start": 0,
+  "transition": [
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      10
+    ]
+  ],
+  "output": [
+    {
+      "representative": [],
+      "bound": "0",
+      "matrix": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        0
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "1/4",
+          "3/4"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        1
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "3/4",
+          "1/4"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        0,
+        0
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "3/8",
+          "5/8"
+        ],
+        [
+          "5/16",
+          "11/16"
+        ]
+      ],
+      "accept": false
+    },
+    {
+      "representative": [
+        0,
+        1
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "5/8",
+          "3/8"
+        ],
+        [
+          "9/16",
+          "7/16"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        1,
+        0
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "7/16",
+          "9/16"
+        ],
+        [
+          "3/8",
+          "5/8"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        1,
+        1
+      ],
+      "bound": "0",
+      "matrix": [
+        [
+          "11/16",
+          "5/16"
+        ],
+        [
+          "5/8",
+          "3/8"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        0,
+        0,
+        0
+      ],
+      "bound": "3/32",
+      "matrix": [
+        [
+          "11/32",
+          "21/32"
+        ],
+        [
+          "21/64",
+          "43/64"
+        ]
+      ],
+      "accept": false
+    },
+    {
+      "representative": [
+        0,
+        0,
+        1
+      ],
+      "bound": "3/32",
+      "matrix": [
+        [
+          "19/32",
+          "13/32"
+        ],
+        [
+          "37/64",
+          "27/64"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        0,
+        1,
+        0
+      ],
+      "bound": "3/32",
+      "matrix": [
+        [
+          "13/32",
+          "19/32"
+        ],
+        [
+          "25/64",
+          "39/64"
+        ]
+      ],
+      "accept": true
+    },
+    {
+      "representative": [
+        0,
+        1,
+        1
+      ],
+      "bound": "3/32",
+      "matrix": [
+        [
+          "21/32",
+          "11/32"
+        ],
+        [
+          "41/64",
+          "23/64"
+        ]
+      ],
+      "accept": true
+    }
+  ],
+  "certificate": {
+    "mode": "ends",
+    "prefix": 0,
+    "suffix": 2
+  }
+}

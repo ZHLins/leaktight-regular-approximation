@@ -1,0 +1,181 @@
+\section{Introduction}\label{sec:intro}
+
+A probabilistic automaton assigns a number to each input word. Fix two
+thresholds with a positive gap. Can a deterministic finite automaton accept
+all words at or above the high threshold and reject all words at or below
+the low one? No decision is imposed inside the gap. The automaton may depend
+on the gap, but must work for words of unbounded length.
+
+Chadha, Sistla and Viswanathan asked this question for leaktight automata
+\cite[p.~14:4]{CSV}. Leaktightness arose in the study of the value~1
+problem \cite{FGO,FGKO}. It excludes a particular limiting loss of a
+transition between recurrent states. We show that this qualitative
+restriction controls approximation of every transition probability,
+including those invisible to a prescribed acceptance test.
+
+\subsection{Statements and conventions}
+
+Let $A$ be a finite alphabet and $Q$ a nonempty finite set of $d$ states.
+A table $P$ assigns a real row-stochastic matrix $P_a$ on $Q$ to each
+$a\in A$. Write $\emp$ for the empty word, $P_\emp=I$ and $P_{uv}=P_uP_v$.
+We use
+\[
+ \rn{X}=\max_{i\in Q}\sum_{j\in Q}|X(i,j)|,\qquad
+ \mathcal S=\overline{\{P_w:w\in A^*\}} .
+\]
+The norm is submultiplicative and every stochastic matrix has norm one.
+The compact monoid $\mathcal S$ has the ordinary Euclidean topology.
+
+A deterministic finite machine $D$ has an initial state and a total
+transition function. We write $D(w)$ for its final state on $w$.
+A readout $T$ assigns a matrix to each state. Call $P$ \emph{regularly
+approximable in matrix norm} if for every $\ep>0$ there are $D,T$ with
+\begin{equation}\label{eq:uniform}
+ \sup_{w\in A^*}\rn{P_w-T(D(w))}<\ep .
+\end{equation}
+Equivalently one may require entrywise error $<\ep$ for every word and
+every entry, at each positive accuracy. For the implication to
+\eqref{eq:uniform}, use entrywise accuracy $\ep/(2d)$.
+
+For a nonnegative matrix $X$ let $\supp X$ be the relation of its
+positive entries. Write $s(w)=\supp P_w$. Relation multiplication follows
+the order of reading, so $s(uv)=s(u)s(v)$. Call a state \emph{recurrent}
+for a relation if it belongs to a terminal strongly connected component,
+also called a closed class. All relations used as supports have at least
+one successor from each state.
+
+\begin{definition}[{\cite[Definitions 3.4 and 3.5]{FGKO}}]\label{def:leak}
+A \emph{leak} consists of words $w_n$ with $s(w_n)^2=s(w_n)$ such that
+$P_{w_n}\to Y$, where $Y^2=Y$, and of recurrent states $r,t$ of
+$\supp Y$ with
+\[
+           P_{w_n}(r,t)>0\quad\text{for every }n,\qquad Y(r,t)=0 .
+\]
+The table is \emph{leaktight} if it has no leak.
+\end{definition}
+The approximating words need only have idempotent \emph{supports}.
+Lemma~\ref{lem:factorial} below also explains why replacing $Y^2=Y$
+by idempotence of its support leaves the existence of a leak unchanged.
+
+\begin{theorem}[Matrix approximation]\label{thm:matrix}
+A finite stochastic table is leaktight if and only if it is regularly
+approximable in matrix norm. In the forward direction one may choose
+$T(q)=P_{v_q}$ with $D(v_q)=q$ for each reachable state $q$. For rational
+tables and positive rational accuracy there is a uniform construction.
+\end{theorem}
+
+For an initial distribution $\alpha$ and an accepting set $F\subseteq Q$,
+write $f(w)=\alpha P_w{\bf 1}_F$. With a point mass as initial distribution
+this is the usual single-start convention.
+\begin{corollary}[Regular separation]\label{cor:csl}
+For a leaktight table, any $\alpha,F$ and any real $x,y$ with $y>0$,
+there is a regular language $U$ such that
+\begin{equation}\label{eq:gap}
+ \{w:f(w)\ge x+y\}\ \subseteq\ U\ \subseteq\ \{w:f(w)>x\}.
+\end{equation}
+For rational data the separator is effective.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:uniform} with accuracy $y/4$. Declare $q$ accepting when
+$\alpha T(q){\bf 1}_F>x+y/2$. The error in this scalar is below $y/4$,
+so both endpoints of the gap receive the required decisions.
+\end{proof}
+This gives the conclusion of Definitions~6 and~10 of \cite{CSV} for
+$x,y\in[0,1]$ with $y>0$. It also applies to $\sharp$-acyclic automata by
+the inclusion proved in \cite[Appendix B, Proposition 10]{FGOlong}
+and recalled in \cite[p.~3]{FGKO}. We use the notation of these sources
+for the subclass printed as $\natural$-acyclic in \cite[p.~14:4]{CSV}.
+
+\keyphrase{The quantifiers in the converse}
+For a single initial state and accepting set the converse is false.
+For example $F=\varnothing$ hides every leak \cite[p.~14:4]{CSV}.
+If all starts and singletons are allowed, separation at all gaps does
+give \eqref{eq:uniform}. For each entry take separators for
+$((k-1)/m,1/m)$, $1\le k\le m$, and run them all in parallel.
+Output the largest accepted $k/m$, defaulting to zero. Acceptance at
+$k$ bounds the entry from below by $(k-1)/m$ strictly, and rejection at
+$k+1$ bounds it from above by $(k+1)/m$ strictly. The endpoints use
+$[0,1]$. No nesting assumption on the separators is necessary.
+Theorem~\ref{thm:equiv} gives a stronger converse using only the diagonal
+and a single finite grid.
+
+In fact, if $P$ has a leak, one state $i$ and one pair of thresholds
+from the grid $\{k/(4d):0\le k\le4d\}$ defeat every finite
+separator for the return probability $P_w(i,i)$. Thus the obstruction
+can be fixed before the separating automaton is chosen.
+
+\clearpage
+\subsection{Two examples}
+
+\begin{example}[A leak visible on repetitions]\label{ex:leak}
+Take
+\[
+ P_a=\begin{pmatrix}1/2&1/2&0\\0&1&0\\0&0&1\end{pmatrix},
+ \qquad
+ P_b=\begin{pmatrix}0&0&1\\1&0&0\\0&0&1\end{pmatrix}.
+\]
+For $n\ge1$ put $u_n=a^n b$, $w_n=u_n^2$ and $p=2^{-n}$. Direct
+multiplication gives
+\[
+ P_{u_n}=\begin{pmatrix}1-p&0&p\\1&0&0\\0&0&1\end{pmatrix},\qquad
+ P_{w_n}\ \longrightarrow\
+ \begin{pmatrix}1&0&0\\1&0&0\\0&0&1\end{pmatrix}.
+\]
+The square gives idempotent support. The transition from state 1 to
+state 3 vanishes in the limit, where both states are recurrent.
+For each fixed $m$, $P_{w_n^m}(1,1)=(1-2^{-n})^{2m}$ tends to one
+as $n$ grows. For fixed $n$ it tends to zero as $m$ grows.
+A machine with $s$ states reaches the same state on $w_n^{s!}$ and
+$w_n^{k s!}$ for every $k\ge1$. Choosing $n$ first and then $k$
+precludes even a separator at the two thresholds $1/4$ and $3/4$.
+\end{example}
+
+\begin{example}[Unbounded branching without a leak]\label{ex:mix}
+Take two letters acting on two states by the identity and by the matrix
+$J$ with every entry $1/2$. Every product is $I$ or $J$, so there is no
+leak and one bit suffices for exact evaluation. On $n$ repetitions of
+the second letter, starting and accepting at state 1, all $2^{n-1}$
+accepting runs have $n$ probabilistic branchings and total mass $1/2$.
+Thus the hypothesis of leak monotonicity from \cite[Definition 14]{CSV}
+fails. Eventual weak ergodicity \cite[Definition 37]{CSV} also fails.
+For any common block length, the all-identity block forces no transient
+states and singleton closed parts, which the other constant block
+does not preserve.
+\end{example}
+
+\subsection{Method and related work}
+
+Paz studied both approximation of scalar events and approximation of
+cut-point languages \cite[Chapter III.B.5]{Paz71}. The finite grid
+argument above is in the spirit of his Propositions~5.3--5.4.
+Long suffixes already suffice for globally contracting rows
+\cite[Section 5]{Paz65}. For eventually weakly ergodic automata,
+Chadha, Sistla and Viswanathan retain bounded ends and shorten the middle
+\cite{CSV13,CSV}. Their Theorem~16 in \cite{CSV} also provides a scalar
+readout under a different hypothesis on accepting runs. The finite
+ambiguity result of \cite[Theorem 4]{FRW} gives regularity of an exact
+strict cut in its own setting.
+
+Our proof uses a separate decomposition into closed classes at each
+idempotent label of a stabilization tree. A prefix drives mass into the
+closed classes. A suffix makes the entrance state within each class
+nearly irrelevant. The two estimates allow us to replace the middle
+simultaneously for all starting states. We maintain a lower bound on
+selected entries even for words newly admitted by a replacement.
+This last invariant allows the argument to be iterated up the tree.
+
+Fixed-height tree languages were already known to be regular
+\cite[Lemma 12.5]{Tor}. The marked products below are related to
+the polynomial closure constructions of Pin and Weil \cite{PW} and
+Branco and Pin \cite{BP}. Retaining the two ends of an idempotent
+product also occurs in summaries for sequential flows
+\cite[Definition 24]{GMT}. A fixed support label alone cannot
+guarantee small numerical diameter. Two strictly positive matrices
+whose rows are respectively $(3/4,1/4)$ and $(1/4,3/4)$ have identical
+support and row distance one.
+
+Sections~\ref{sec:algebra}--\ref{sec:cover} prove sufficiency.
+Section~\ref{sec:spectrum} proves necessity and the spectral and
+diagonal criteria. Section~\ref{sec:consequences} gives further
+consequences. The appendices prove the height bound and analyze
+online memory for a single query.

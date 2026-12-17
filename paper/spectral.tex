@@ -1,0 +1,232 @@
+\section{Detecting a leak by powers and diagonal entries}
+\label{sec:spectrum}
+
+A leak changes the number of closed classes when one takes a limit.
+This change is visible in the trace of a matrix projection.  It also
+forces a discrepancy in one diagonal entry that persists against
+\emph{every} finite observer.
+
+\subsection{Powers of stochastic matrices}
+
+Write $\mathcal S=\overline{\{P_w:w\in A^*\}}$ in the ordinary
+topology of real matrices.  This is a compact monoid of row-stochastic
+matrices.  For a stochastic matrix $X$, let $c(X)$ count the closed
+communicating classes of its positive support.  We recall the
+fixed-matrix power limit used in probabilistic automata
+\cite{Fijalkow17}, keeping track of the trace.
+
+\begin{lemma}\label{lem:factorial}
+For every stochastic $d\times d$ matrix $X$, the algebraic multiplicity
+of $1$ is $c(X)$, and
+\[
+  \omega(X)=\lim_{k\to\infty}X^{k!}
+\]
+exists and is idempotent.  If the support $E$ of $X$ is idempotent, then
+the ordinary powers $X^m$ converge exponentially fast to $\omega(X)$,
+whose support is $E^\#$ and whose trace is $c(X)$.  The rate here may
+depend on $X$.
+\end{lemma}
+
+\begin{proof}
+Order the transient states first.  In block upper triangular form the
+diagonal blocks are the transient block $T$, if present, and one
+irreducible stochastic matrix per closed class.  Each transient state
+has a positive path of length at most $d$ into a closed class.
+Thus every row sum of $T^d$ is strictly less than one, so all
+eigenvalues of $T$ have modulus less than one.
+
+On an irreducible stochastic block, suppose $Xv=\lambda v$ in block
+coordinates with $|\lambda|=1$.  At a coordinate $i$ of maximal
+modulus, equality in the triangle inequality gives
+$v_j=\lambda v_i$ for every positive successor $j$.  This propagates
+along every path, so for $\lambda=1$ the eigenspace consists of the
+constant vectors.  A return cycle of length at most $d$ shows that
+$\lambda^{d!}=1$.  All powers of the full matrix have maximum absolute
+row sum one.  Hence every eigenvalue on the unit circle is semisimple,
+since a nontrivial Jordan block there would give unbounded powers.
+This proves the multiplicity assertion.  In Jordan form the factorial
+powers converge to the projection onto the peripheral eigenspaces
+along the remaining generalized eigenspaces.
+
+If $E^2=E$, each closed class has all its within-class edges, including
+loops.  The argument above then forces $\lambda=1$ on the unit
+circle.  All other Jordan blocks decay exponentially under ordinary
+powers, since any polynomial factor can be absorbed by increasing the
+decay ratio to a number still below one.  The limiting projection has
+trace $c(X)$.  Its transient columns vanish and no positive power adds
+an edge outside $E$.  Conversely, let $X(i,j)>0$ with $j$ in a closed
+class $C$.  For $m\ge2$, visiting $j$ on the first step and staying in
+$C$ gives
+\[
+    X^m(i,j)\ \ge\ X(i,j)\min_{s\in C}X(s,j)>0 .
+\]
+These are exactly the edges of $E^\#$.
+\end{proof}
+
+In the leak definition of \cite[Definition~3.4]{FGKO} one may
+equivalently require only that the \emph{support} of the limiting
+matrix be idempotent.  Indeed, matrix idempotence implies support
+idempotence by nonnegativity.  For the converse at the level of
+existence of a leak, write $X_n=P_{w_n}\to Y$ for a witness under
+the weaker requirement.  For each $m\ge1$, choose strictly increasing
+indices $n_m$ so that $X_{n_m}^m$ differs from $Y^m$ by less than
+$1/m$ in every entry.  This uses continuity at a fixed exponent.
+The words $w_{n_m}^m$ retain the idempotent supports of $w_{n_m}$.
+Their matrices converge to $\omega(Y)$, which is idempotent and has
+the same recurrent classes as $Y$ by Lemma~\ref{lem:factorial}.
+The leaking edge remains positive at every finite stage and absent
+from the limit.
+
+\subsection{A fixed diagonal witnesses failure}
+
+\begin{lemma}\label{lem:trace-drop}
+Let $X,Y$ be stochastic matrices with idempotent supports $E,L$,
+respectively, with $L\subseteq E$.  Suppose that $r,q$ lie in distinct
+closed classes of $L$ and $(r,q)\in E$.  Then
+\[
+  \operatorname{tr}\omega(X)+1
+    =c(X)+1\ \le\ c(Y)=\operatorname{tr}\omega(Y).
+\]
+\end{lemma}
+
+\begin{proof}
+Every closed class of $E$ is closed under $L$ and therefore contains
+a closed class of $L$.  We can choose such a class avoiding $r$.
+Indeed, if the class of $E$ contains $r$, it contains $q$ as well,
+and hence the entire closed class of $q$ in $L$.  The choices made
+in distinct classes of $E$ are disjoint.  The closed class of $r$ in
+$L$ is still uncounted.  Apply Lemma~\ref{lem:factorial}.
+\end{proof}
+
+For a deterministic machine $M$ with $s$ states and any word $w$,
+\begin{equation}\label{eq:factorial-machine}
+   M(w^{k!})=M(w^{\ell!}) \qquad(k,\ell\ge s).
+\end{equation}
+Indeed, the orbit under the state transformation induced by $w$
+has preperiod less than $s$ and period at most $s$.  Both exponents
+are beyond the preperiod and divisible by the period.
+
+\begin{proposition}\label{prop:diagonal-window}
+If the system admits a leak, there exist $i\in Q$ and $a\in[1/d,1]$
+such that for every deterministic finite machine $M$ and every
+$\delta>0$ there are words $u,v$ with
+\[
+  M(u)=M(v),\qquad
+  P_u(i,i)>a-\delta,\qquad P_v(i,i)<a-1/d+\delta .
+\]
+\end{proposition}
+
+\begin{proof}
+Take a leak $X_n=P_{w_n}\to Y$ with leaking edge $(r,q)$.
+For all large $n$ the support of $X_n$ contains the support of $Y$.
+The two recurrent states $r,q$ of $Y$ lie in distinct closed classes,
+since the support of $Y$ is idempotent and $Y(r,q)=0$.
+Lemma~\ref{lem:trace-drop} implies
+\[
+ \sum_{j\in Q}\bigl(\omega(Y)(j,j)-\omega(X_n)(j,j)\bigr)\ge 1.
+\]
+Some fixed index $i$ thus has discrepancy at least $1/d$ along an
+infinite subsequence.  Set $a=\omega(Y)(i,i)$, which is at least
+$1/d$ by nonnegativity.
+
+Given $M$ with $s$ states and $\delta>0$, first choose $k\ge s$
+so that $Y^{k!}(i,i)>a-\delta$.  Next choose $n$ on the subsequence
+large enough that $X_n^{k!}(i,i)>a-\delta$.  Finally, with this $n$
+fixed, choose $\ell\ge s$ so that
+$X_n^{\ell!}(i,i)<\omega(X_n)(i,i)+\delta$.
+Use \eqref{eq:factorial-machine} with $u=w_n^{k!}$ and $v=w_n^{\ell!}$.
+\end{proof}
+
+\subsection{Equivalent criteria}
+
+\begin{theorem}\label{thm:equiv}
+Fix $0<\eta<1/(2d)$ and put $h=1/(4d)$.  The following conditions
+are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item[(i)] The system is leaktight.
+\item[(ii)] The table is regularly approximable in matrix norm.
+\item[(iii)] There is $\gamma\in(0,1)$ such that for every $w\in A^*$
+and every complex eigenvalue $\lambda$ of $P_w$, either $|\lambda|=1$
+or $|\lambda|\le1-\gamma$.
+\item[(iv)] The map $\omega\colon\mathcal S\to\mathcal S$ is continuous.
+\item[(v)] A single deterministic finite machine with a real vector
+readout approximates all $P_w(i,i)$ simultaneously to absolute error
+at most $\eta$ on every word.
+\item[(vi)] For each $i\in Q$ and each integer $1\le k<4d$ there is
+a regular language $L_{i,k}$ with
+\[
+ \{w:P_w(i,i)\ge(k+1)h\}\subseteq L_{i,k}
+       \subseteq\{w:P_w(i,i)>kh\}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The forward approximation theorem, Theorem~\ref{thm:matrix}, gives
+(i) $\Rightarrow$ (ii).
+
+\smallskip
+\noindent\emph{The spectral criterion.}
+Assume (ii) and take a machine with $s$ states and entrywise error
+less than $1/(8d)$.  For each $w$, some period $b\ge1$ gives the
+same machine state on $w^s$ and $w^{s+jb}$ for every integer $j\ge1$.
+With $X=P_w$, the maximum absolute row sum of $X^s-X^{s+jb}$
+is at most $1/4$.  Applying this difference to a complex eigenvector
+of maximum coordinate modulus one gives
+\[
+    |\lambda^s-\lambda^{s+jb}|\le 1/4 .
+\]
+For $|\lambda|<1$, letting $j$ tend to infinity gives
+$|\lambda|^s\le 1/4$ uniformly in $w$, proving (iii).
+
+Conversely, assume (iii) and take a leak $X_n\to Y$ as in
+Proposition~\ref{prop:diagonal-window}.  Since $X_n$ has idempotent
+support, its only peripheral eigenvalue is $1$.  Counting algebraic
+multiplicities gives, for every $m\ge1$,
+\[
+  \left|\operatorname{tr}(X_n^m)-c(X_n)\right|
+        \le d(1-\gamma)^m .
+\]
+This trace estimate is valid even for defective matrices, by
+triangularization over $\mathbb C$.  For large $n$,
+$c(X_n)\le c(Y)-1$ by Lemma~\ref{lem:trace-drop}.
+Taking $n\to\infty$ at fixed $m$ gives
+$\operatorname{tr}(Y^m)\le c(Y)-1+d(1-\gamma)^m$.
+Letting $m\to\infty$ contradicts Lemma~\ref{lem:factorial}.
+Thus (iii) implies (i).
+
+\smallskip
+\noindent\emph{Continuity on the closure.}
+Assume (ii).  For every $\ep>0$ use a machine with $s$ states
+and entrywise error less than $\ep/2$.
+By \eqref{eq:factorial-machine}, for $k,\ell\ge s$ every entry of
+$P_w^{k!}-P_w^{\ell!}$ has absolute value at most $\ep$,
+uniformly in $w$.  For fixed $k,\ell$ this closed bound extends by
+density to every $X\in\mathcal S$.  Letting $\ell\to\infty$ shows
+that the continuous maps $X\mapsto X^{k!}$ converge uniformly on
+$\mathcal S$ to $\omega$.  Its values lie in $\mathcal S$ by
+closedness under products and limits, proving (iv).
+Conversely a leak would contradict continuity of
+$X\mapsto\operatorname{tr}\omega(X)$ by Lemma~\ref{lem:trace-drop}.
+
+\smallskip
+\noindent\emph{Diagonal observations.}
+Condition (ii) immediately gives (v), and gives (vi) by taking
+error less than $h/2$ and testing the readout against $(k+1/2)h$.
+If there is a leak, apply Proposition~\ref{prop:diagonal-window}
+with $1/d-2\delta>2\eta$ to disprove (v).
+For (vi), use the same $i,a$, put $b=a-1/d$ and choose
+$k=\lfloor b/h\rfloor+1$.  Then $1\le k<4d$ and
+\[
+    b<kh<(k+1)h\le b+2h<a .
+\]
+Taking $\delta=\min\{kh-b,a-(k+1)h\}>0$ in the proposition,
+any automaton for $L_{i,k}$ would reach the same state on a word it
+must accept and a word it must reject.  This disproves (vi).
+\end{proof}
+
+The power limit also gives a continuous retraction of $\mathcal S$
+onto its set of idempotents in the leaktight case. Indeed,
+$\omega(X)$ is idempotent for every $X$, and $\omega(X)=X$ for
+every idempotent. No commutativity is needed.

@@ -1,0 +1,217 @@
+\section{Uniform approximation by marked products}\label{sec:cover}
+
+Assume throughout this section that $P$ is leaktight. Use $H$ from
+\eqref{eq:height} and put
+\[
+              \delta=\min\{1/2,b_H\},\qquad \rho=1-\delta .
+\]
+Fix an idempotent pair $(L,E)$. Call a stochastic matrix a \emph{block}
+for this pair if it has support $E$ and is at least $\delta$ on $L$.
+At a wide node of height at most $H$, the immediate children
+give blocks for the same pair. Their entries need not agree.
+
+\subsection{Replacing the middle}
+
+\begin{lemma}\label{lem:middle}
+Let $X$ be a product of $a$ blocks and $Z$ a product of $b$ blocks for
+the same pair. Let $M,N$ be stochastic matrices, each preserving
+every closed class of $E$. Then
+\begin{equation}\label{eq:middle}
+                \rn{XMZ-XNZ}\le 2\rho^a+2\rho^b .
+\end{equation}
+If $a=b=K$ and $X',Z'$ are formed by changing each of the $2K$ blocks
+by at most $\eta$ in row norm to a stochastic matrix, then
+\begin{equation}\label{eq:changed}
+                \rn{XMZ-X'NZ'}\le 4\rho^K+2K\eta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $T=Q\setminus\rec(E)$. By Lemma~\ref{lem:columns}, in one block
+at least $\delta$ of every transient row enters the closed classes.
+No mass returns. Starting at any state, the distribution $\mu$ after
+$X$ therefore satisfies $\mu(T)\le\rho^a$.
+
+For a closed class $C$ and each block $B$, the common column of
+Lemma~\ref{lem:columns} gives a decomposition
+\[
+ B_{CC}=\delta {\bf 1}{\bf e}_{t_C}^{\top}+\rho R_{B,C},
+\]
+where $R_{B,C}$ is stochastic on $C$. Hence for any zero-sum signed
+row $z$ supported in $C$, $\|zB\|_1\le\rho\|z\|_1$.
+Write $\mu_D$ for the restriction of $\mu$ to $D$, extended by zero.
+Then $\mu_C(M-N)$ is supported in $C$, has sum zero and has norm at
+most $2\mu(C)$. It follows that
+\[
+ \|\mu(M-N)Z\|_1
+ \le 2\mu(T)+\sum_C 2\mu(C)\rho^b
+ \le 2\rho^a+2\rho^b .
+\]
+Maximizing over the starting state proves \eqref{eq:middle}.
+Replace the end blocks one at a time after replacing the middle.
+Submultiplicativity gives \eqref{eq:changed}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\setlength{\fboxsep}{5pt}
+\newcommand{\panel}[3]{\colorbox{#1}{\makebox[#2][c]{\strut$#3$}}}
+\panel{pale}{.258\linewidth}{B_1\cdots B_K}\hspace{3pt}%
+\panel{light}{.278\linewidth}{M\ \longmapsto\ N}\hspace{3pt}%
+\panel{pale}{.258\linewidth}{B'_1\cdots B'_K}\par
+\smallskip
+\makebox[.30\linewidth]{\small transient mass $\le\rho^K$}%
+\makebox[.32\linewidth]{\small preserve each class}%
+\makebox[.30\linewidth]{\small contraction $\le\rho^K$}
+\caption{The prefix controls where the distribution lies. The suffix
+controls differences inside a closed class. The length of the middle
+does not enter either estimate.}\label{fig:middle}
+\end{figure}
+
+The class-preservation hypothesis is essential. If the end blocks
+are identities on two states, the identity middle and a transposition
+give row distance two for any length of the ends. In what follows
+the allowed middles have support $E$ or $I$. This extra restriction
+also permits an exact support calculation at the next level.
+
+\subsection{A finite family of languages}
+
+A support language is an inverse image of a subset of the finite
+monoid $s(A^*)$. Write
+\[
+    J=s^{-1}(\{I\}),\qquad G_E=s^{-1}(\{I,E\})\quad(E^2=E).
+\]
+In particular, every word in $J$ has matrix $I$. A \emph{pattern}
+is the language $J$ or a marked product
+\begin{equation}\label{eq:pattern}
+       J\,a_1\,G_{E_1}\,a_2\,G_{E_2}\cdots G_{E_{m-1}}\,a_m\,J
+        \qquad(m\ge1),
+\end{equation}
+with $a_i\in A$ and each $E_i$ an idempotent support in $s(A^*)$.
+For $m=1$ we mean $Ja_1J$. Its \emph{representative} $r$ is the word
+of marked letters in order, or $\emp$ for $J$. Each gap contains the
+empty word. Hence $r$ belongs to the pattern and is a subsequence of
+each member. Every pattern is regular.
+
+Concatenating two patterns again gives a pattern since
+$JJ=J=G_I$ and $JG_E=G_EJ=G_E$. We will also insert a gap $G_E$
+between two patterns. For $E\ne I$ we will do so only when both have
+at least one mark, so the inserted gap is internal. These operations
+preserve the list of marks in order.
+
+\begin{theorem}[Cover with short representatives]\label{thm:cover}
+For every $0<\ep\le1$ the set $A^*$ has a finite cover by patterns.
+Within each member of the cover all word matrices have the same
+support and their diameter in row norm is strictly less than $\ep$.
+There is a constant $C_P$ such that every pattern in the cover has
+at most
+\begin{equation}\label{eq:short}
+          C_P(1+\ln(1/\ep))^{3|\Gplus|-1}
+\end{equation}
+marks. For rational inputs the cover can be computed.
+\end{theorem}
+
+\begin{proof}
+Fix a common integer $K\ge2$, to be chosen at the end, and define
+\[
+ B_0=0,\qquad B_{h+1}=2K B_h+4\rho^K,\qquad D_h=(2K)^h .
+\]
+For each height bound $0\le h\le H$ and each pair $g$ we construct a
+finite family $\mathcal C_{h,g}$ of patterns with the following properties.
+\begin{enumerate}
+\item Every word with a tree of height at most $h$ and root label $g$
+belongs to at least one of these patterns.
+\item Every word of every pattern in $\mathcal C_{h,g}$ satisfies
+\eqref{eq:quality} for $g$ at height $h$.
+\item Each pattern has at most $D_h$ marks and matrix diameter at most
+$B_h$.
+\end{enumerate}
+The second assertion applies even to words for which the construction
+does not supply a tree of the stated label.
+
+\keyphrase{Leaves and products}
+At height zero include $J$ for the identity leaf and $JaJ$ for each
+letter with its label. Every matrix in a given leaf pattern is identical.
+At height $h+1$ carry over the preceding families. For every
+$g=g_1g_2$ include all concatenations of one pattern for $g_1$ and one
+for $g_2$ from height $h$. The argument at a binary node in
+Lemma~\ref{lem:node} proves the second assertion. The diameter is at
+most $2B_h$ by telescoping, and at most $2D_h$ marks occur.
+
+\keyphrase{Short lists of children}
+For every idempotent $e=(L,E)$ use the family $\mathcal C_{h,e}$.
+For $3\le n<2K$ include for $e^\#$ every concatenation of $n$
+members of this family, with repetition allowed. There are at most
+$nD_h$ marks and diameter at most $nB_h$. The interior product has
+support $E$. The second part of Lemma~\ref{lem:node} gives the
+bounds for $e^\#$.
+
+\keyphrase{Long lists of children}
+Still for $e^\#$ include all products
+\begin{equation}\label{eq:wide}
+   U_1\cdots U_K\, G_E\, V_1\cdots V_K,
+   \qquad U_i,V_i\in\mathcal C_{h,e}.
+\end{equation}
+If the family is nonempty then $E$ is realized as a support.
+When $E\ne I$, no pattern in that family can equal $J$ or have zero
+marks, by the exact support invariant. Thus \eqref{eq:wide} is indeed
+a pattern after absorbing adjacent $J$ factors. It has at most $2KD_h$ marks. This rule covers every tree with at least $2K$ children. The omitted list has product support $E$ if it contains any children
+and $I$ otherwise. We count children even if they read
+empty words.
+
+Consider \emph{any} matching word, with any one matching factorization.
+Removing the first and last end factors leaves at least one factor
+of support $E$ on each side of the gap, since $K\ge2$. The interior
+therefore has support $E$, whether the gap has support $I$ or $E$.
+Lemma~\ref{lem:node} proves the second assertion. This is why a
+substitution in a descendant remains valid at an ancestor.
+
+For two words in \eqref{eq:wide}, take their matching factorizations
+independently. Corresponding end factors differ by at most $B_h$,
+and each such factor is a block since $b_h\ge\delta$. Both gap
+matrices preserve the closed classes of $E$. Inequality~\eqref{eq:changed}
+gives diameter at most $B_{h+1}$. No alignment of cuts, uniqueness of
+parsing or common choice of tree is needed. This finishes the induction.
+
+\keyphrase{Choice of truncation length}
+Theorem~\ref{thm:height} gives coverage at height $H$ after taking
+the union over the root labels. At that height
+\[
+ B_H=4\rho^K\frac{(2K)^H-1}{2K-1}.
+\]
+As $H$ is fixed and $0<\rho<1$, the expression is at most
+$C'_P\rho^{K/2}$ for all $K\ge2$. Thus some
+$K=O_P(1+\ln(1/\ep))$ makes $B_H<\ep$, and $D_H$ has the stated
+bound. On rational input compute the monoid by closure and test for
+a witness. For a leaktight table one may search successively for $K$
+using the rational recurrence for $B_H$. Each step of the family
+construction is a finite operation on patterns.
+\end{proof}
+
+\begin{corollary}\label{cor:subword}
+Every word $w$ has a subsequence $r$ of length at most
+\eqref{eq:short}, with $s(r)=s(w)$ and $\rn{P_w-P_r}<\ep$.
+In fact a single $r$ works for every word in its pattern.
+\end{corollary}
+\begin{proof}
+Delete the gap words in any matching factorization of $w$ in a
+cover member. The representative belongs to the same member.
+\end{proof}
+
+\begin{proof}[Proof of the forward implication of Theorem~\ref{thm:matrix}]
+Use the cover with accuracy $\min\{1,\ep\}$. Take the synchronous
+product of complete deterministic recognizers for all its members.
+Choose one word $v_q$ reaching each reachable product state $q$.
+Two words reaching $q$ have the same membership in every cover language
+and belong to at least one common member. Their distance is at most
+$B_H<\ep$. This uniform bound gives \eqref{eq:uniform} with
+$T(q)=P_{v_q}$. Reachable representatives can be found by breadth-first
+search. All steps are effective over rational data.
+\end{proof}
+
+A product state records the actual recognizer states. The current
+membership bits alone may fail to determine the next bits. For instance,
+$\emp$ and $a$ have the same membership in $\{ab\}$ and its complement,
+yet appending $b$ distinguishes them. One may alternatively output
+the marked representative of the first matching member. It is then
+a subsequence of the input but need not reach the same product state.

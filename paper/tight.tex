@@ -1,0 +1,30 @@
+\subsection*{A shortest example for the two-element group}
+
+For ordinary factorization forests the group lower bound is due to
+Kufleitner \cite{Kufleitner}. Here is a two-state example in the
+present conventions. Let $0$ act by the identity and $1$ by the
+transposition. The two generated pairs form the group of order two.
+The only idempotent is the identity and stabilization fixes it.
+The table is leaktight and the root value of each subtree is the parity
+of the number of ones in its word.
+
+Consider $w=(1000)^4 1$. Empty-word leaves may be removed without
+increasing height. In a binary node discard an empty side. In a wide
+node discard the empty children, then retain a single surviving child,
+use a binary node for two, or use the original rule for three or more.
+A completely empty subtree has identity value.
+
+Each factor of $w$ of length at most four contains at most one $1$.
+A subtree of height at most one containing a $1$ must have length at
+most two, since a wide node with leaf children has only zero letters.
+At height two a wide node can have no ones, as all its children have
+even parity. A binary node cannot have a $1$ on both sides, since it
+would then span at most four letters. Thus height two allows at most
+one $1$, and height three allows at most two by the same parity
+argument. The root for $w$ has odd parity and cannot be wide.
+A binary root of height at most four would allow at most four ones,
+whereas $w$ contains five. Height five suffices by a balanced binary
+tree on the first sixteen letters followed by a final binary join.
+Every shorter word admits a binary tree of height at most four.
+This realizes $3|\Gplus|-1=5$, although the exact matrix of any word
+in this example has a subsequence representative of length at most one.

@@ -1,0 +1,60 @@
+\section{Scope and verification}\label{sec:scope}
+
+For rational input the algebraic test in Theorem~\ref{thm:fgko}
+decides the equivalent table properties. The construction in
+Section~\ref{sec:cover} is finite but its size can be large.
+For $a=|A|$, $b$ the number of idempotent elements in the support
+monoid and $D=(2K)^H$, the number of distinct pattern descriptions
+is at most
+\[
+              1+\sum_{m=1}^D a^m b^{m-1}.
+\]
+This counts descriptions before determinization. It gives no matching
+state lower bound. One quantitative question is how much the exponent
+in \eqref{eq:short} can be reduced by using information beyond the
+height of the decomposition. The example in Appendix~\ref{sec:height}
+separates these two measures even for permutation matrices.
+
+\keyphrase{Formal proofs}
+The accompanying Lean~4 development treats arbitrary real stochastic
+tables. It includes the tree bound, the leak-witness criterion,
+regular approximation, the diagonal tests, the spectral criterion,
+continuity on the closure and the short-subsequence theorem.
+It also treats the memory model of Appendix~\ref{sec:probe}.
+The file proves equivalence of Definition~\ref{def:leak} with the
+support-idempotent limit convention used internally.
+Some arguments here are shorter than their formal counterparts.
+In particular the spectral converse uses a trace estimate in this
+paper, while the formal development also gives a recurrence argument.
+The effective enumeration of patterns in Section~\ref{sec:cover}
+is a mathematical algorithm. The accompanying formal proof of cover
+existence does not require deciding whether a given pattern has small
+diameter.
+
+The two entry points in the accompanying file \textsf{Paper.lean}
+are \textsf{LT.Paper.criterion} and \textsf{LT.Paper.separation}.
+The first groups the equivalences of Theorem~\ref{thm:equiv}, using
+entrywise error as in Section~\ref{sec:intro}. The second gives the
+single-start case of Corollary~\ref{cor:csl}. Both use numerical
+idempotence of the limit. Table~\ref{tab:formal} lists further
+declarations. The recorded checks used the Lean~4.36 WebAssembly
+runtime with Mathlib and strict elaboration settings.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+Leak conventions & \textsf{LT.LeakBridge.matrixLeaktight\_iff}\\
+Tree height & \textsf{FT.FGKO.theorem314}\\
+Cover and representatives & \textsf{LT.ShortWitness.explicitCover}\\
+Fixed diagonal obstruction & \textsf{LT.Paths.diagonalWindow}\\
+Profinite extension & \textsf{LT.Quant.profinite}\\
+Memory with a failure budget & \textsf{LT.Quant.measureLeastCost}\\
+\bottomrule
+\end{tabular}
+\caption{Selected entry points in the formal development.}
+\label{tab:formal}
+\end{table}
