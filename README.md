@@ -36,6 +36,10 @@ The example has two noncommuting input matrices. The resulting 11-state machine 
 
 The [general formalization](lean/Paper.lean) treats real stochastic tables. The [constructor](code/construct.py) uses exact rational arithmetic and a separate search algorithm. The implementation itself has no end-to-end Lean verification.
 
+## Use of generative AI
+
+The author directed the research and used OpenAI Codex throughout the project. Codex helped formulate theorems, develop and scrutinize proofs, search for counterexamples, and locate and compare prior work. It also drafted and revised the manuscript and wrote the Lean formalization, Python implementation and tests. Lean checked the formal proofs. These checks do not establish historical priority or certify the general Python implementation. The author is responsible for the claims, citations and accompanying materials.
+
 ## Build the manuscript
 
 Run the following in a shell with Tectonic installed. The bibliography and all figure definitions are included in the LaTeX sources.
