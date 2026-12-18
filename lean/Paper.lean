@@ -11976,12 +11976,121 @@ theorem lostDiagonal {Z W : Matrix Q Q ℝ} {l e : Rel Q} (hz : Settled l Z)
     Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_div_cancel₀ _ hd.ne'] at total
   exact lt_irrefl _ total
 
-/-- The same diagonal and limiting high value work against all finite machines. -/
-theorem diagonalWindow (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
+end
+end LT.Paths
+
+namespace LT.Paths
+open LT.Graph
+open scoped Classical
+noncomputable section
+variable {Q : Type} [Fintype Q]
+
+def classes (l : Rel Q) : Finset (Q → Prop) :=
+  (Finset.univ.filter (Recurrent l)).image l
+
+omit [Fintype Q] in
+theorem sameClass {l : Rel Q} (il : Idempotent l) {i j : Q}
+    (hi : Recurrent l i) (ij : l i j) : l j = l i :=
+  funext fun _ => propext ⟨fun jk => il.transitive ij jk,
+    fun ik => il.transitive (hi j ij) ik⟩
+
+theorem settledSerial {Z : Matrix Q Q ℝ} {l : Rel Q} (hz : Settled l Z) : Serial l := by
+  intro i
+  obtain ⟨j,hj⟩ := posSerial hz.1 hz.2.1 i
+  exact ⟨j,hj.1⟩
+
+theorem traceClasses {Z : Matrix Q Q ℝ} {l : Rel Q} (hz : Settled l Z)
+    (il : Idempotent l) : Matrix.trace Z = ((classes l).card : ℝ) := by
+  let R := Finset.univ.filter (Recurrent l)
+  have mem (i : Q) : i ∈ R ↔ Recurrent l i := by simp [R]
+  have all : ∀ i ∈ R, l i ∈ classes l := fun i hi => Finset.mem_image_of_mem l hi
+  change ∑ i, Z i i = _
+  calc
+    _ = ∑ i ∈ R, Z i i := by
+      symm
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro i _ absent
+      exact le_antisymm (le_of_not_gt (fun h =>
+        absent ((mem i).mpr ((hz.2.1 i i).mpr h).2))) (hz.1.1 i i)
+    _ = ∑ B ∈ classes l, ∑ i ∈ R with l i = B, Z i i :=
+      (Finset.sum_fiberwise_of_maps_to all (fun i => Z i i)).symm
+    _ = ∑ _B ∈ classes l, (1:ℝ) := by
+      refine Finset.sum_congr rfl ?_
+      intro B hB
+      obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp hB
+      have recR := (mem r).mp hr
+      rw [← hz.1.2 r]
+      trans ∑ i ∈ R with l i = l r, Z r i
+      · refine Finset.sum_congr rfl ?_
+        intro i hi
+        obtain ⟨hi,eq⟩ := Finset.mem_filter.mp hi
+        have ii := selfEdge il (settledSerial hz) ((mem i).mp hi)
+        exact (hz.2.2 r i recR (by rw [← eq]; exact ii)).symm
+      · apply Finset.sum_subset (Finset.subset_univ _)
+        intro i _ absent
+        apply le_antisymm _ (hz.1.1 _ _)
+        apply le_of_not_gt
+        intro pos
+        have h := (hz.2.1 r i).mpr pos
+        exact absent (Finset.mem_filter.mpr ⟨(mem i).mpr h.2,sameClass il recR h.1⟩)
+    _ = _ := by simp
+
+theorem moreClasses {Z : Matrix Q Q ℝ} {l e : Rel Q} (hz : Settled l Z)
+    (il : Idempotent l) (ie : Idempotent e) (sub : ∀ i j, l i j → e i j)
+    {r q : Q} (hr : Recurrent l r) (hq : Recurrent l q)
+    (rq : ¬ l r q) (leak : e r q) :
+    (classes e).card < (classes l).card := by
+  have hit (i : Q) : ∃ j, e i j ∧ Recurrent l j ∧ l j ≠ l r := by
+    obtain ⟨j,hj⟩ := posSerial hz.1 hz.2.1 i
+    by_cases eq : l j = l r
+    · have jr : l j r := by rw [eq]; exact selfEdge il (settledSerial hz) hr
+      refine ⟨q,ie.transitive (sub i r (il.transitive hj.1 jr)) leak,hq,?_⟩
+      intro bad
+      exact rq (by rw [← bad]; exact selfEdge il (settledSerial hz) hq)
+    · exact ⟨j,sub _ _ hj.1,hj.2,eq⟩
+  let D := (classes l).erase (l r)
+  let f := fun B : Q → Prop => fun k => ∃ a, B a ∧ e a k
+  have cover : classes e ⊆ D.image f := by
+    intro B hB
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hB
+    have recI := (Finset.mem_filter.mp hi).2
+    obtain ⟨j,ij,rj,diff⟩ := hit i
+    refine Finset.mem_image.mpr ⟨l j,Finset.mem_erase.mpr ⟨diff,Finset.mem_image_of_mem l
+      (Finset.mem_filter.mpr ⟨Finset.mem_univ _,rj⟩)⟩,?_⟩
+    funext k
+    apply propext
+    constructor
+    · rintro ⟨a,ja,ak⟩
+      exact ie.transitive ij (ie.transitive (sub _ _ ja) ak)
+    · intro ik
+      exact ⟨j,selfEdge il (settledSerial hz) rj,ie.transitive (recI _ ij) ik⟩
+  exact lt_of_le_of_lt ((Finset.card_le_card cover).trans Finset.card_image_le)
+    (Finset.card_erase_lt_of_mem (Finset.mem_image_of_mem l
+      (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hr⟩)))
+
+theorem traceJump {Z W : Matrix Q Q ℝ} {l e : Rel Q} (hz : Settled l Z) (hw : Settled e W)
+    (il : Idempotent l) (ie : Idempotent e) (sub : ∀ i j, l i j → e i j)
+    {r q : Q} (hr : Recurrent l r) (hq : Recurrent l q)
+    (rq : ¬ l r q) (leak : e r q) : Matrix.trace W + 1 ≤ Matrix.trace Z := by
+  rw [traceClasses hz il,traceClasses hw ie]
+  exact_mod_cast Nat.succ_le_of_lt (moreClasses hz il ie sub hr hq rq leak)
+
+end
+end LT.Paths
+
+namespace LT.Paths
+open LT.QSpec LT.Graph Filter Topology LT.Input LT.Lower LT.Inv LT.Sem
+noncomputable section
+variable {Q A : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+
+/-- The same pair of words witnesses a trace drop and a fixed diagonal drop. -/
+theorem traceWindow (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
     (bad : ¬ RealLeaktight (table P)) :
     ∃ (i : Q) (a : ℝ), 1 / (Fintype.card Q : ℝ) ≤ a ∧ a ≤ 1 ∧
       ∀ (M : Machine A) (δ : ℝ), 0 < δ →
-        ∃ u v, M.run u = M.run v ∧ a - δ < table P u i i ∧
+        ∃ u v, M.run u = M.run v ∧
+          1 - 2 * δ < (∑ j, table P u j j) - (∑ j, table P v j j) ∧
+          a - δ < table P u i i ∧
           table P v i i < a - 1 / (Fintype.card Q : ℝ) + δ := by
   classical
   unfold RealLeaktight at bad
@@ -12021,18 +12130,49 @@ theorem diagonalWindow (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
   refine ⟨i,Z i i,by linarith only [hn,(hw n).1.1 i i],capP hz.1 i i,?_⟩
   intro M δ hp
   have facInf : Tendsto fac atTop atTop := tendsto_atTop_mono (fun k => (facBounds k).2) tendsto_id
-  obtain ⟨k,hk,near⟩ := ((eventually_ge_atTop M.states.length).and
-    (((zlim i i).comp facInf).eventually (lt_mem_nhds (sub_lt_self (Z i i) hp)))).exists
-  have early : ∀ᶠ n in atTop, Z i i - δ < (X n ^ fac k) i i :=
-    (((LT.Closure.contPower (fac k) i i).continuousAt.tendsto.comp conv).eventually
-      (lt_mem_nhds near))
-  obtain ⟨b,hb,top⟩ := (hi.and_eventually early).exists
-  obtain ⟨m,hm,bot⟩ := ((eventually_ge_atTop M.states.length).and
-    (((wlim b i i).comp facInf).eventually (gt_mem_nhds (lt_add_of_pos_right (W b i i) hp)))).exists
-  refine ⟨blocks (w b) (fac k),blocks (w b) (fac m),facSame M (w b) k m hk hm,?_⟩
-  rw [LT.Quant.toPower,LT.Quant.toPower]
-  refine ⟨top,?_⟩
-  exact lt_of_lt_of_le bot (add_le_add_left (by linarith only [hb]) _)
+  have zt : Tendsto (fun n : ℕ => ∑ i, ((Matrix.of Y)^n) i i) atTop (𝓝 (∑ i, Z i i)) :=
+    tendsto_finsetSum _ (fun i _ => zlim i i)
+  have dz := ((zlim i i).comp facInf).eventually (lt_mem_nhds (sub_lt_self (Z i i) hp))
+  have tz := (zt.comp facInf).eventually (lt_mem_nhds (sub_lt_self (∑ j, Z j j) hp))
+  obtain ⟨k,hk,near,dnear⟩ := ((eventually_ge_atTop M.states.length).and (tz.and dz)).exists
+  have ct : Tendsto (fun n => ∑ i, (X n ^ fac k) i i) atTop
+      (𝓝 (∑ i, ((Matrix.of Y)^fac k) i i)) :=
+    tendsto_finsetSum _ (fun i _ => (LT.Closure.contPower (fac k) i i).continuousAt.tendsto.comp conv)
+  have early : ∀ᶠ n in atTop, (∑ i, Z i i) - δ < ∑ i, (X n ^ fac k) i i :=
+    ct.eventually (lt_mem_nhds near)
+  have de : ∀ᶠ n in atTop, Z i i - δ < (X n ^ fac k) i i :=
+    (LT.Closure.contPower (fac k) i i).continuousAt.tendsto.comp conv |>.eventually
+      (lt_mem_nhds dnear)
+  obtain ⟨b,drop,hb,top,dtop⟩ := (hi.and_eventually (sub.and (early.and de))).exists
+  have jump := traceJump hz (hw b) il (idems b) hb hr hq (by unfold l; rw [rq]; simp) (edge b)
+  change (∑ i, W b i i) + 1 ≤ ∑ i, Z i i at jump
+  have wt : Tendsto (fun n : ℕ => ∑ i, (X b ^ n) i i) atTop (𝓝 (∑ i, W b i i)) :=
+    tendsto_finsetSum _ (fun i _ => wlim b i i)
+  have dw := ((wlim b i i).comp facInf).eventually (gt_mem_nhds (lt_add_of_pos_right (W b i i) hp))
+  have tw := (wt.comp facInf).eventually (gt_mem_nhds (lt_add_of_pos_right (∑ j, W b j j) hp))
+  obtain ⟨m,hm,bot,dbot⟩ := ((eventually_ge_atTop M.states.length).and (tw.and dw)).exists
+  refine ⟨blocks (w b) (fac k),blocks (w b) (fac m),facSame M (w b) k m hk hm,?_,?_,?_⟩
+  · simp only [LT.Quant.toPower]
+    change (∑ i, (X b ^ fac m) i i) < (∑ i, W b i i) + δ at bot
+    change 1 - 2 * δ < (∑ i, (X b ^ fac k) i i) - ∑ i, (X b ^ fac m) i i
+    linarith only [top,bot,jump]
+  · rw [LT.Quant.toPower]
+    exact dtop
+  · rw [LT.Quant.toPower]
+    exact lt_of_lt_of_le dbot (add_le_add_left (by linarith only [drop]) _)
+
+/-- The same diagonal and limiting high value work against all finite machines. -/
+theorem diagonalWindow (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
+    (bad : ¬ RealLeaktight (table P)) :
+    ∃ (i : Q) (a : ℝ), 1 / (Fintype.card Q : ℝ) ≤ a ∧ a ≤ 1 ∧
+      ∀ (M : Machine A) (δ : ℝ), 0 < δ →
+        ∃ u v, M.run u = M.run v ∧ a - δ < table P u i i ∧
+          table P v i i < a - 1 / (Fintype.card Q : ℝ) + δ := by
+  obtain ⟨i,a,lo,hi,win⟩ := traceWindow P sto bad
+  refine ⟨i,a,lo,hi,?_⟩
+  intro M δ hp
+  obtain ⟨u,v,same,_,gap⟩ := win M δ hp
+  exact ⟨u,v,same,gap⟩
 
 theorem diagonalFloor (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
     (bad : ¬ RealLeaktight (table P)) :
@@ -12392,107 +12532,6 @@ theorem separator (P : A → Matrix Q Q ℝ) (sto : Stochastic P)
   · rw [zero a b eq]; simp [table,Ne.symm eq]
 
 end LT.Poly
-
-namespace LT.Paths
-open LT.Graph
-open scoped Classical
-noncomputable section
-variable {Q : Type} [Fintype Q]
-
-def classes (l : Rel Q) : Finset (Q → Prop) :=
-  (Finset.univ.filter (Recurrent l)).image l
-
-omit [Fintype Q] in
-theorem sameClass {l : Rel Q} (il : Idempotent l) {i j : Q}
-    (hi : Recurrent l i) (ij : l i j) : l j = l i :=
-  funext fun _ => propext ⟨fun jk => il.transitive ij jk,
-    fun ik => il.transitive (hi j ij) ik⟩
-
-theorem settledSerial {Z : Matrix Q Q ℝ} {l : Rel Q} (hz : Settled l Z) : Serial l := by
-  intro i
-  obtain ⟨j,hj⟩ := posSerial hz.1 hz.2.1 i
-  exact ⟨j,hj.1⟩
-
-theorem traceClasses {Z : Matrix Q Q ℝ} {l : Rel Q} (hz : Settled l Z)
-    (il : Idempotent l) : Matrix.trace Z = ((classes l).card : ℝ) := by
-  let R := Finset.univ.filter (Recurrent l)
-  have mem (i : Q) : i ∈ R ↔ Recurrent l i := by simp [R]
-  have all : ∀ i ∈ R, l i ∈ classes l := fun i hi => Finset.mem_image_of_mem l hi
-  change ∑ i, Z i i = _
-  calc
-    _ = ∑ i ∈ R, Z i i := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro i _ absent
-      exact le_antisymm (le_of_not_gt (fun h =>
-        absent ((mem i).mpr ((hz.2.1 i i).mpr h).2))) (hz.1.1 i i)
-    _ = ∑ B ∈ classes l, ∑ i ∈ R with l i = B, Z i i :=
-      (Finset.sum_fiberwise_of_maps_to all (fun i => Z i i)).symm
-    _ = ∑ _B ∈ classes l, (1:ℝ) := by
-      refine Finset.sum_congr rfl ?_
-      intro B hB
-      obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp hB
-      have recR := (mem r).mp hr
-      rw [← hz.1.2 r]
-      trans ∑ i ∈ R with l i = l r, Z r i
-      · refine Finset.sum_congr rfl ?_
-        intro i hi
-        obtain ⟨hi,eq⟩ := Finset.mem_filter.mp hi
-        have ii := selfEdge il (settledSerial hz) ((mem i).mp hi)
-        exact (hz.2.2 r i recR (by rw [← eq]; exact ii)).symm
-      · apply Finset.sum_subset (Finset.subset_univ _)
-        intro i _ absent
-        apply le_antisymm _ (hz.1.1 _ _)
-        apply le_of_not_gt
-        intro pos
-        have h := (hz.2.1 r i).mpr pos
-        exact absent (Finset.mem_filter.mpr ⟨(mem i).mpr h.2,sameClass il recR h.1⟩)
-    _ = _ := by simp
-
-theorem moreClasses {Z : Matrix Q Q ℝ} {l e : Rel Q} (hz : Settled l Z)
-    (il : Idempotent l) (ie : Idempotent e) (sub : ∀ i j, l i j → e i j)
-    {r q : Q} (hr : Recurrent l r) (hq : Recurrent l q)
-    (rq : ¬ l r q) (leak : e r q) :
-    (classes e).card < (classes l).card := by
-  have hit (i : Q) : ∃ j, e i j ∧ Recurrent l j ∧ l j ≠ l r := by
-    obtain ⟨j,hj⟩ := posSerial hz.1 hz.2.1 i
-    by_cases eq : l j = l r
-    · have jr : l j r := by rw [eq]; exact selfEdge il (settledSerial hz) hr
-      refine ⟨q,ie.transitive (sub i r (il.transitive hj.1 jr)) leak,hq,?_⟩
-      intro bad
-      exact rq (by rw [← bad]; exact selfEdge il (settledSerial hz) hq)
-    · exact ⟨j,sub _ _ hj.1,hj.2,eq⟩
-  let D := (classes l).erase (l r)
-  let f := fun B : Q → Prop => fun k => ∃ a, B a ∧ e a k
-  have cover : classes e ⊆ D.image f := by
-    intro B hB
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hB
-    have recI := (Finset.mem_filter.mp hi).2
-    obtain ⟨j,ij,rj,diff⟩ := hit i
-    refine Finset.mem_image.mpr ⟨l j,Finset.mem_erase.mpr ⟨diff,Finset.mem_image_of_mem l
-      (Finset.mem_filter.mpr ⟨Finset.mem_univ _,rj⟩)⟩,?_⟩
-    funext k
-    apply propext
-    constructor
-    · rintro ⟨a,ja,ak⟩
-      exact ie.transitive ij (ie.transitive (sub _ _ ja) ak)
-    · intro ik
-      exact ⟨j,selfEdge il (settledSerial hz) rj,ie.transitive (recI _ ij) ik⟩
-  exact lt_of_le_of_lt ((Finset.card_le_card cover).trans Finset.card_image_le)
-    (Finset.card_erase_lt_of_mem (Finset.mem_image_of_mem l
-      (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hr⟩)))
-
-theorem traceJump {Z W : Matrix Q Q ℝ} {l e : Rel Q} (hz : Settled l Z) (hw : Settled e W)
-    (il : Idempotent l) (ie : Idempotent e) (sub : ∀ i j, l i j → e i j)
-    {r q : Q} (hr : Recurrent l r) (hq : Recurrent l q)
-    (rq : ¬ l r q) (leak : e r q) : Matrix.trace W + 1 ≤ Matrix.trace Z := by
-  rw [traceClasses hz il,traceClasses hw ie]
-  exact_mod_cast Nat.succ_le_of_lt (moreClasses hz il ie sub hr hq rq leak)
-
-end
-end LT.Paths
-
-
 
 /-! # A second route using only ordinary idempotent supports
 
@@ -17176,3 +17215,276 @@ end LT.Paper
 #check LT.Paper.separation
 #print axioms LT.Paper.criterion
 #print axioms LT.Paper.separation
+
+/-! ## A single scalar observation at a fixed accuracy -/
+namespace LT.Paper
+open LT.Input LT.Sem LT.LeakBridge
+variable {A Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q] (P : A → Matrix Q Q ℝ)
+
+/-- One finite readout with a uniform margin below half a unit of trace. -/
+def TraceTest : Prop :=
+  ∃ (M : Machine A) (g : M.Q → ℝ) (η : ℝ), η < 1/2 ∧
+    ∀ w, |(∑ i, table P w i i) - g (M.run w)| ≤ η
+
+theorem traceIff [Fintype A] (sto : Stochastic P) : MatrixLeaktight (table P) ↔ TraceTest P := by
+  constructor
+  · intro safe
+    obtain ⟨_,⟨s⟩⟩ := supplies P sto
+    have ap := (realMatrixIff s).mpr ((matrixLeaktight_iff P sto).mp safe)
+    let d : ℝ := Fintype.card Q
+    have hd : 0 < d := by unfold d; positivity
+    obtain ⟨M,g,hg⟩ := ap ((1/4)/d) (by positivity)
+    refine ⟨M,fun q => ∑ i, g q i i,1/4,by norm_num,?_⟩
+    intro w
+    rw [← Finset.sum_sub_distrib]
+    calc
+      _ ≤ ∑ i, |table P w i i - g (M.run w) i i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _i : Q, ((1:ℝ)/4)/d := Finset.sum_le_sum fun i _ => (hg w i i).le
+      _ = _ := by
+        rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+        change d * ((1/4)/d) = _
+        field_simp
+  · rintro ⟨M,g,η,tiny,bound⟩
+    apply (matrixLeaktight_iff P sto).mpr
+    by_contra bad
+    obtain ⟨_,_,_,_,win⟩ := Paths.traceWindow P sto bad
+    obtain ⟨u,v,same,h,_⟩ := win M ((1-2*η)/4) (by linarith)
+    have x := (abs_le.mp (bound u)).2
+    have y := (abs_le.mp (bound v)).1
+    rw [same] at x
+    linarith only [x,y,h,tiny]
+
+/-- A single coarse scalar approximation characterizes arbitrary matrix accuracy. -/
+theorem traceMatrixIff [Fintype A] (sto : Stochastic P) :
+    TraceTest P ↔ RealMatrixApprox (table P) := by
+  obtain ⟨_,⟨s⟩⟩ := supplies P sto
+  exact (traceIff P sto).symm.trans ((matrixLeaktight_iff P sto).trans (realMatrixIff s).symm)
+
+end LT.Paper
+
+#check LT.Paper.traceIff
+#check LT.Paper.traceMatrixIff
+#print axioms LT.Paths.traceWindow
+#print axioms LT.Paper.traceIff
+#print axioms LT.Paper.traceMatrixIff
+
+/-! ## Sharpness of the strict half-unit bound (Example 1.4) -/
+namespace LT.TraceEndpoint
+open LT.Input LT.Sem LT.LeakBridge LT.Graph LT.Lower Filter Topology
+abbrev Mat := Matrix (Fin 3) (Fin 3) ℝ
+
+def P : Bool → Mat
+  | false => !![1/2,1/2,0; 0,1,0; 0,0,1]
+  | true  => !![0,0,1; 1,0,0; 0,0,1]
+
+theorem stochastic : Stochastic P := by
+  constructor
+  · intro a i j
+    cases a <;> fin_cases i <;> fin_cases j <;> norm_num [P]
+  · intro a i
+    cases a <;> fin_cases i <;> norm_num [P,Fin.sum_univ_succ]
+
+def observer : Machine Bool where
+  Q := Bool
+  states := [false,true]
+  full := by intro q; cases q <;> simp
+  init := false
+  step := fun s a => s || a
+
+def estimate (s : Bool) : ℝ := if s then 3/2 else 5/2
+
+def plain (t : ℝ) : Mat := !![t,1-t,0; 0,1,0; 0,0,1]
+def seen (p q t : ℝ) : Mat := !![p*t,p*(1-t),1-p; q*t,q*(1-t),1-q; 0,0,1]
+
+private theorem grow (t : ℝ) : P false * plain t = plain (t/2) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [P,plain,Matrix.mul_apply,Fin.sum_univ_succ] <;> ring
+
+private theorem start (t : ℝ) : P true * plain t = seen 0 1 t := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [P,plain,seen,Matrix.mul_apply,Fin.sum_univ_succ]
+
+private theorem mix (p q t : ℝ) : P false * seen p q t = seen ((p+q)/2) q t := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [P,seen,Matrix.mul_apply,Fin.sum_univ_succ] <;> ring
+
+private theorem reset (p q t : ℝ) : P true * seen p q t = seen 0 p t := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [P,seen,Matrix.mul_apply,Fin.sum_univ_succ]
+
+private theorem eye : (1 : Mat) = plain 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [plain,Matrix.one_apply]
+
+private theorem stays (w : List Bool) : w.foldl (fun s a => s || a) true = true := by
+  induction w with
+  | nil => rfl
+  | cons a _ ih => simpa using ih
+
+private theorem forms (w : List Bool) :
+    (observer.run w = false ∧ ∃ t ∈ Set.Ioc (0:ℝ) 1, (w.map P).prod = plain t) ∨
+    (observer.run w = true ∧ ∃ p ∈ Set.Ico (0:ℝ) 1, ∃ q ∈ Set.Icc (0:ℝ) 1,
+      ∃ t ∈ Set.Ioc (0:ℝ) 1, (w.map P).prod = seen p q t) := by
+  have z : (0:ℝ) ∈ Set.Ico (0:ℝ) 1 := ⟨le_rfl,zero_lt_one⟩
+  have o : (1:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨zero_le_one,le_rfl⟩
+  induction w with
+  | nil => exact .inl ⟨rfl,1,⟨zero_lt_one,le_rfl⟩,eye⟩
+  | cons a w ih =>
+    have hb : observer.run (true :: w) = true := stays w
+    simp only [List.map_cons,List.prod_cons]
+    rcases ih with ⟨h,t,ht,r⟩ | ⟨h,p,hp,q,hq,t,ht,r⟩
+    · rw [r]
+      cases a
+      · exact .inl ⟨h,t/2,⟨by linarith [ht.1],by linarith [ht.2]⟩,grow t⟩
+      · exact .inr ⟨hb,0,z,1,o,t,ht,start t⟩
+    · rw [r]
+      cases a
+      · exact .inr ⟨h,(p+q)/2,⟨by linarith [hp.1,hq.1],by linarith [hp.2,hq.2]⟩,
+          q,hq,t,ht,mix p q t⟩
+      · exact .inr ⟨hb,0,z,p,⟨hp.1,hp.2.le⟩,t,ht,reset p q t⟩
+
+theorem half (w : List Bool) :
+    |(∑ i, table P w i i) - estimate (observer.run w)| ≤ 1/2 := by
+  unfold table
+  rcases forms w with ⟨h,t,ht,r⟩ | ⟨h,p,hp,q,hq,t,ht,r⟩
+  · rw [r,h]
+    norm_num [plain,Fin.sum_univ_succ,estimate,abs_le]
+    constructor <;> linarith [ht.1,ht.2]
+  · rw [r,h]
+    norm_num [seen,Fin.sum_univ_succ,estimate,abs_le]
+    have u := sub_nonneg.mpr ht.2
+    constructor <;> linarith [mul_nonneg hp.1 ht.1.le,mul_nonneg hq.1 u,
+      mul_le_mul_of_nonneg_right hp.2.le ht.1.le,mul_le_mul_of_nonneg_right hq.2 u]
+
+open Classical in
+/-- Knowing only the support suffices for a strict *pointwise* error bound. -/
+def readSupport (E : Rel (Fin 3)) : ℝ :=
+  if E 0 2 then (if E 0 0 ∨ E 1 1 then 3/2 else 1)
+  else if E 0 1 then 5/2 else 3
+
+theorem strictAt (w : List Bool) :
+    |(∑ i, table P w i i) - readSupport (supp (table P) w)| < 1/2 := by
+  unfold readSupport supp table
+  rcases forms w with ⟨_,t,ht,r⟩ | ⟨_,p,hp,q,hq,t,ht,r⟩
+  · rw [r]
+    norm_num [plain,Fin.sum_univ_succ,abs_lt]
+    split <;> constructor <;> linarith [ht.1,ht.2]
+  · rw [r]
+    have c := sub_pos.mpr hp.2
+    have u := sub_nonneg.mpr ht.2
+    have lo := mul_nonneg hp.1 ht.1.le
+    have lo' := mul_nonneg hq.1 u
+    have hi := mul_lt_mul_of_pos_right hp.2 ht.1
+    have hi' := mul_le_mul_of_nonneg_right hq.2 u
+    norm_num [seen,Fin.sum_univ_succ,abs_lt,c,hp.2]
+    split
+    · rename_i h
+      rcases h with h | h <;> constructor <;> linarith
+    · rename_i h
+      push Not at h
+      constructor <;> linarith [h.1,h.2]
+
+def block (n : ℕ) : List Bool := List.replicate (n+1) false ++ [true]
+def witness (n : ℕ) : List Bool := block n ++ block n
+def residual (n : ℕ) : ℝ := (1/2:ℝ)^(n+1)
+def stage (x : ℝ) : Mat := seen ((1-x)^2) (1-x) 1
+
+private theorem product (n : ℕ) : ((witness n).map P).prod = stage (residual n) := by
+  have pow (k : ℕ) : ((List.replicate k false).map P).prod = plain ((1/2:ℝ)^k) := by
+    induction k with
+    | zero => simpa using eye
+    | succ k ih =>
+      rw [List.replicate_succ,List.map_cons,List.prod_cons,ih,grow,pow_succ]
+      congr 1
+      ring
+  simp only [witness,block,List.map_append,List.prod_append,pow,List.map_cons,List.map_nil,
+    List.prod_cons,List.prod_nil,mul_one]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [P,stage,residual,plain,seen,Matrix.mul_apply,Fin.sum_univ_succ] <;> ring
+
+private theorem small (n : ℕ) : 0 < residual n ∧ residual n < 1 := by
+  unfold residual
+  exact ⟨by positivity, pow_lt_one₀ (by norm_num) (by norm_num) (Nat.succ_ne_zero _)⟩
+
+private def edges (i j : Fin 3) : Prop := j = 2 ∨ (i ≠ 2 ∧ j = 0)
+
+private theorem graph (n : ℕ) : supp (table P) (witness n) = edges := by
+  obtain ⟨a,b⟩ := small n
+  have c := sub_pos.mpr b
+  have e := pow_pos c 2
+  have f : 0 < 1 - (1-residual n)^2 := by nlinarith
+  funext i j
+  unfold supp table
+  rw [product]
+  fin_cases i <;> fin_cases j <;> norm_num [stage,seen,edges,e,f,a,b]
+
+theorem leak : MatrixLeak (table P) witness := by
+  refine ⟨?_,stage 0,?_,?_,0,2,?_,?_,?_,?_⟩
+  · intro n
+    rw [graph]
+    intro i j
+    constructor
+    · rintro (rfl | ⟨h,rfl⟩)
+      · exact ⟨2,.inl rfl,.inl rfl⟩
+      · exact ⟨0,.inr ⟨h,rfl⟩,.inr ⟨by decide,rfl⟩⟩
+    · rintro ⟨k,h,g⟩
+      rcases g with g | ⟨k2,g⟩
+      · exact .inl g
+      · exact .inr ⟨(Or.resolve_left h k2).1,g⟩
+  · have lim : Tendsto residual atTop (𝓝 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2)
+        (by norm_num)).comp (tendsto_add_atTop_nat 1)
+    apply tendsto_pi_nhds.mpr
+    intro i
+    apply tendsto_pi_nhds.mpr
+    intro j
+    have ct : Continuous (fun x : ℝ => stage x i j) := by
+      fin_cases i <;> fin_cases j <;> simp [stage,seen] <;> fun_prop
+    simp only [table,product]
+    exact ct.continuousAt.tendsto.comp lim
+  · change stage 0 * stage 0 = stage 0
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [stage,seen,Matrix.mul_apply,Fin.sum_univ_succ]
+  · intro j
+    fin_cases j <;> norm_num [stage,seen]
+  · intro j
+    fin_cases j <;> norm_num [stage,seen]
+  · norm_num [stage,seen]
+  · intro n
+    change supp (table P) (witness n) 0 2
+    rw [graph]
+    exact .inl rfl
+
+/-- A two-state observer meets the weak inequality on a table with a leak. -/
+theorem sharp : Stochastic P ∧ ¬ MatrixLeaktight (table P) ∧
+    ∀ w, |(∑ i, table P w i i) - estimate (observer.run w)| ≤ 1/2 :=
+  ⟨stochastic,fun safe => safe witness leak,half⟩
+
+/-- Strict error for each word separately fails to give a uniform margin. -/
+theorem pointwise :
+    ¬ MatrixLeaktight (table P) ∧ ∃ (M : Machine Bool) (g : M.Q → ℝ),
+      ∀ w, |(∑ i, table P w i i) - g (M.run w)| < 1/2 := by
+  classical
+  obtain ⟨_,⟨s⟩⟩ := supplies P stochastic
+  let M : Machine Bool := ⟨Rel (Fin 3),Finset.univ.toList,by simp,supp (table P) [],
+    fun E a => comp E (supp (table P) [a])⟩
+  have run (w : List Bool) : M.run w = supp (table P) w := by
+    induction w using List.reverseRecOn with
+    | nil => rfl
+    | append_singleton w a ih =>
+      change (w++[a]).foldl M.step M.init = _
+      rw [List.foldl_append,List.foldl_cons,List.foldl_nil]
+      change comp (M.run w) (supp (table P) [a]) = _
+      rw [ih,LT.Poly.suppCat s]
+  refine ⟨sharp.2.1,M,readSupport,?_⟩
+  intro w
+  rw [run]
+  exact strictAt w
+
+end LT.TraceEndpoint
+
+#check LT.TraceEndpoint.sharp
+#check LT.TraceEndpoint.pointwise
+#print axioms LT.TraceEndpoint.sharp
+#print axioms LT.TraceEndpoint.pointwise

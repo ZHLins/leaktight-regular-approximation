@@ -6,13 +6,13 @@ The recorded checks used Lean~4.36 WebAssembly with Mathlib and
 strict elaboration settings.
 
 \keyphrase{General results}
-In \textsf{Paper.lean}, \textsf{LT.Paper.criterion} groups the
-equivalences of Theorem~\ref{thm:equiv} for real stochastic tables,
-using entrywise error as in Section~\ref{sec:intro}.
-The declaration \textsf{LT.Paper.separation} gives the single-start
-case of Corollary~\ref{cor:csl}. The formalization also proves the
-equivalence of the two leak conventions discussed after
-Lemma~\ref{lem:factorial}.
+In \textsf{Paper.lean}, \textsf{LT.Paper.traceMatrixIff} proves the
+trace criterion with entrywise error, and \textsf{LT.TraceEndpoint.sharp}
+proves sharpness. The pointwise variant is
+\textsf{LT.TraceEndpoint.pointwise}. The declaration \textsf{LT.Paper.criterion} gives
+the matrix, spectral, continuity and diagonal equivalences.
+The single-start case of Corollary~\ref{cor:csl} is
+\textsf{LT.Paper.separation}.
 
 \keyphrase{Observation costs}
 The files \textsf{BinaryAccuracy.lean}, \textsf{Threshold.lean} and
@@ -33,6 +33,7 @@ Statement & Lean declaration \\
 Leak conventions & \textsf{LT.LeakBridge.matrixLeaktight\_iff}\\
 Tree height & \textsf{FT.FGKO.theorem314}\\
 Cover and representatives & \textsf{LT.ShortWitness.explicitCover}\\
+Trace obstruction & \textsf{LT.Paths.traceWindow}\\
 Fixed diagonal obstruction & \textsf{LT.Paths.diagonalWindow}\\
 Profinite extension & \textsf{LT.Quant.profinite}\\
 Memory with a failure budget & \textsf{LT.Quant.measureLeastCost}\\

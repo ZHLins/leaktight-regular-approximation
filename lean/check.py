@@ -25,6 +25,9 @@ REQUIRED = {
                   "Separation.binary_bounds", "Separation.dense_bounds",
                   "Separation.System.quantize", "Separation.System.pressure"},
     "Paper": {"LT.LeakBridge.matrixLeaktight_iff", "LT.Paper.criterion",
+              "LT.Paper.traceIff", "LT.Paths.traceWindow",
+              "LT.Paper.traceMatrixIff", "LT.TraceEndpoint.sharp",
+              "LT.TraceEndpoint.pointwise",
               "LT.Paper.separation", "LT.Quant.measureLeastCost"},
 }
 

@@ -1,13 +1,23 @@
-# Regular Approximation of Leaktight Probabilistic Automata
+# A Sharp Trace Criterion for Finite-State Approximation of Stochastic Matrix Products
 
 [Helin Zhao](https://orcid.org/0009-0009-9979-1722)<br>
 Beijing Starixs Technology Co., Ltd.
 
 [Read the paper](RegularApproximation.pdf) · [LaTeX source](paper/main.tex) · [Python implementation](code/README.md) · [Lean proofs](lean/README.md)
 
-Given a finite alphabet of stochastic matrices, how much memory does it take to estimate their product after reading a word of arbitrary length?
+How much of a stochastic matrix product must a finite machine be able to estimate? Start uniformly at random, follow the transitions specified by the input word, and ask whether you return to the starting state. The return probability is the trace of the product divided by the number of states.
 
-**Main result.** At every positive accuracy, a single deterministic finite automaton with matrix outputs can uniformly approximate all word products if and only if the transition table is leaktight. The machine may depend on the accuracy. The error bound holds for every word and every matrix entry at once.
+**[Theorem 1.2](paper/intro.tex)** shows that the following are equivalent for any finite table of stochastic matrices.
+
+* For every positive accuracy, a deterministic finite machine can approximate all entries of every product simultaneously.
+* One deterministic finite machine can estimate the trace with uniform error strictly below $1/2$.
+* The table is leaktight.
+
+Equivalently, the average return probability on $d$ states needs a uniform error below $1/(2d)$. A different machine can be used at each matrix accuracy. For instance, if each letter resets to a different distribution, the trace of every nonempty product is one. The machine can still recover the product by remembering the last letter.
+
+**The uniform margin is necessary.** In [Example 1.4](paper/intro.tex), a table with three states and two letters admits a finite trace estimate with error strictly less than $1/2$ on every word separately. The supremum of the errors is $1/2$. No finite machine improves that supremum, and uniform matrix approximation fails.
+
+[Theorem 4.4](paper/spectral.tex) connects the criterion to a uniform spectral gap for all nonperipheral eigenvalues and to continuity of the factorial-power limit. The existence of a gap depends only on the zero patterns of the letters. The gap size can change with their probabilities.
 
 For any initial distribution and accepting set, the forward implication yields a regular language that accepts all words of value at least $x+y$ and rejects all words of value at most $x$, for $y>0$. This answers the leaktight case of the question on [page 14:4 of Chadha, Sistla and Viswanathan, CSL 2018](https://drops.dagstuhl.de/storage/00lipics/lipics-vol119-csl2018/LIPIcs.CSL.2018.14/LIPIcs.CSL.2018.14.pdf#page=4). A single acceptance test can miss a leak, for instance when the accepting set is empty.
 
@@ -15,9 +25,9 @@ For any initial distribution and accepting set, the forward implication yields a
 
 | Location | Result |
 | --- | --- |
-| [Sections 1–2](paper/intro.tex) | Matrix approximation, threshold separation, examples and the [extended Markov monoid](paper/algebra.tex) |
+| [Sections 1–2](paper/intro.tex) | The sharp trace criterion, threshold separation, examples and the [extended Markov monoid](paper/algebra.tex) |
 | [Section 3](paper/approximation.tex) | A finite regular cover with common support-preserving subsequence representatives of polylogarithmic length in the inverse accuracy |
-| [Section 4](paper/spectral.tex) | Six equivalent conditions, including a uniform nonperipheral spectral gap, continuity of the factorial-power limit and tests observing only diagonal entries |
+| [Section 4](paper/spectral.tex) | Counting closed classes, indistinguishable powers, the spectral gap, continuity and fixed diagonal tests |
 | [Section 5](paper/consequences.tex) | Polynomial closure, star-free languages under an aperiodicity assumption, value bounds and profinite extension |
 | [Section 6](paper/states.tex) | State costs of estimating a matrix, estimating a probability and separating a threshold |
 | [Section 7](paper/discussion.tex) | Scope, state counts and the higher-dimensional question |

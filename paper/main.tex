@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \DeclareMathSizes{10}{10}{8}{6}
 \usepackage[unicode,hidelinks,bookmarksopen=true,bookmarksnumbered=true]{hyperref}
-\hypersetup{pdftitle={Regular Approximation of Leaktight Probabilistic Automata},pdfauthor={Helin Zhao},pdfsubject={Finite automata and products of stochastic matrices},pdfkeywords={leaktight probabilistic automata, regular approximation, Beijing Starixs Technology Co., Ltd.}}
+\hypersetup{pdftitle={A Sharp Trace Criterion for Finite-State Approximation of Stochastic Matrix Products},pdfauthor={Helin Zhao},pdfsubject={Finite automata and products of stochastic matrices},pdfkeywords={stochastic matrix products, finite automata, leaktightness, trace, spectral gap, regular approximation}}
 \newcommand{\authorORCID}{0009-0009-9979-1722}
 \hypersetup{pdfinfo={ORCID={https://orcid.org/\authorORCID}}}
 \setlength{\emergencystretch}{1.7em}
@@ -31,37 +31,38 @@
 \newcommand{\rec}{\operatorname{Rec}}
 \newcommand{\keyphrase}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
 
-\title{Regular Approximation of Leaktight\\Probabilistic Automata}
+\title{A Sharp Trace Criterion for Finite-State\\Approximation of Stochastic Matrix Products}
 \author{Helin Zhao\thanks{Beijing Starixs Technology Co., Ltd.
   \href{https://orcid.org/\authorORCID}{ORCID iD \authorORCID}.}}
 \date{}
 
 \begin{document}
-\pdfbookmark[0]{Regular Approximation of Leaktight Probabilistic Automata}{paperstart}
+\pdfbookmark[0]{A Sharp Trace Criterion for Finite-State Approximation of Stochastic Matrix Products}{paperstart}
 \maketitle
 
 \begin{abstract}
-Fix a finite alphabet of stochastic matrices. Can a deterministic finite automaton
-estimate their product to any prescribed accuracy, uniformly over words
-of arbitrary length? We prove that this is possible exactly for
-leaktight tables.
-This answers the leaktight case of a question of Chadha, Sistla and
-Viswanathan at CSL 2018 about separating two acceptance thresholds.
+Given a finite set of stochastic matrices, when can a finite automaton
+estimate their product to arbitrary accuracy, uniformly over all finite
+words? We prove that this is possible if and only if a finite automaton
+can estimate the trace of every product with uniform error strictly
+below $1/2$. The constant is sharp already for two letters acting on
+three states. In our example a machine has error below $1/2$ on each
+word separately, yet no machine achieves a uniform margin.
 
-The proof replaces long stretches of a word while controlling every
-row of the product. A prefix moves most of the mass into closed
-classes. A suffix makes the point of entry into each class nearly
-irrelevant. Applying these estimates at a bounded number of levels
-gives a finite regular cover. Each member has a common subsequence
-that preserves support and approximates the product. Its length grows
-at most polynomially in the logarithm of the inverse accuracy.
+The criterion is equivalent to leaktightness, to a uniform gap between
+the nonperipheral eigenvalues of all products and the unit circle,
+and to continuity of the factorial-power limit on the product closure.
+Consequently the existence of this spectral gap depends only on the
+zero patterns of the generators.
 
-Conversely, a leak can be detected in a single return probability.
-Leaktightness is also equivalent to a uniform spectral gap for
-nonperipheral eigenvalues and to continuity of the factorial-power
-limit on the closure of the word products. Finally, on one fixed two-state table we show that each step
-from a matrix estimate to a scalar estimate to a single threshold
-decision strictly reduces the asymptotic state cost.
+A leak increases the number of closed classes in a limit. For any
+finite machine we find two words reaching the same state whose traces
+differ by at least $1-\delta$, for arbitrarily small $\delta>0$.
+Conversely, in the absence of leaks we construct a finite regular
+cover. Each member has a common short subsequence that approximates
+all its products and preserves their support. This gives regular separation
+of acceptance thresholds for leaktight probabilistic automata,
+answering a question of Chadha, Sistla and Viswanathan at CSL 2018.
 \end{abstract}
 
 \input{intro}

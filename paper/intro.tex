@@ -1,24 +1,20 @@
 \section{Introduction}\label{sec:intro}
 
-A probabilistic automaton assigns a number to each input word. Fix two
-thresholds with a positive gap. Can a deterministic finite automaton accept
-all words at or above the high threshold and reject all words at or below
-the low one? No decision is imposed inside the gap. The automaton may depend
-on the gap, but must work for words of unbounded length.
+Start a Markov chain at a uniformly chosen state, apply a word of
+transitions, and ask whether the chain returns to its starting state.
+For a product $P_w$ on $d$ states the probability of this event is
+\[
+                  R(w)=\frac{1}{d}\operatorname{tr} P_w .
+\]
+Very different products can give the same answer. If each letter
+resets the chain to its own distribution, every nonempty word has
+trace one, while its last letter determines every row.
 
-Chadha, Sistla and Viswanathan asked this question for leaktight automata
-\cite[p.~14:4]{CSV}. Leaktightness arose in the study of the value~1
-problem \cite{FGO,FGKO}. It excludes a particular limiting loss of a
-transition between recurrent states. We show that this qualitative
-restriction controls approximation of every transition probability,
-including those invisible to a prescribed acceptance test.
-
-A first attempt would round the current product to a finite grid
-after each letter. Multiplication by a stochastic matrix does not
-increase the existing error, but the next rounding adds a new one.
-A bound proportional to the length of the input is useless here.
-Our construction instead arranges that errors accumulate over a
-bounded number of levels, however long the word is.
+Suppose a finite machine reading the word from left to right can
+estimate $R(w)$ with uniform error below $1/(2d)$. We show that for
+each $\ep>0$ there is then a finite machine estimating \emph{every}
+transition probability to within $\ep$, simultaneously for all words.
+Each machine reads the word once. Its state set may depend on $\ep$.
 
 \subsection{Statements and conventions}
 
@@ -64,13 +60,40 @@ The approximating words need only have idempotent \emph{supports}.
 Lemma~\ref{lem:factorial} below also explains why replacing $Y^2=Y$
 by idempotence of its support leaves the existence of a leak unchanged.
 
-\begin{theorem}[Matrix approximation]\label{thm:matrix}
-A finite stochastic table is leaktight if and only if it is regularly
-approximable in matrix norm. In the forward direction one may choose
-$T(q)=P_{v_q}$ with $D(v_q)=q$ for each reachable state $q$. For rational
-tables and positive rational accuracy there is a uniform construction.
+\begin{theorem}[Sharp trace criterion]\label{thm:matrix}
+For every finite stochastic table the following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[(i)] The table is leaktight.
+\item[(ii)] It is regularly approximable in matrix norm.
+\item[(iii)] Some deterministic finite machine $M$ with real readout $g$ satisfies
+\begin{equation}\label{eq:trace}
+       \sup_{w\in A^*}|\operatorname{tr}P_w-g(M(w))|<1/2 .
+\end{equation}
+\end{enumerate}
+In (ii) one can take $T(q)=P_{v_q}$ with $D(v_q)=q$ for each
+reachable state $q$. For rational tables and positive rational
+accuracy the construction is effective. Replacing $<$ by $\le$
+in \eqref{eq:trace} makes the equivalence false, even if the error is
+strictly less than $1/2$ on each individual word.
 \end{theorem}
 
+The easy direction from (ii) to (iii) sums the diagonal at accuracy
+$1/(4d)$. The converse uses the fact that the trace of a limiting
+power counts closed classes when the support is idempotent. A leak
+changes this count by at least one, twice the critical error.
+Example~\ref{ex:leak} explains why equality matters.
+
+Theorem~\ref{thm:equiv} also characterizes these tables by a uniform
+spectral gap and by continuity of the limiting power. In particular,
+one can decide whether all nonperipheral eigenvalues stay uniformly
+away from the unit circle using just the supports of the letters.
+
+\subsection{Regular separation}
+
+Chadha, Sistla and Viswanathan asked whether leaktight probabilistic
+automata admit regular separators at every positive gap
+\cite[p.~14:4]{CSV}. The matrix criterion gives an affirmative answer.
 For an initial distribution $\alpha$ and an accepting set $F\subseteq Q$,
 write $f(w)=\alpha P_w{\bf 1}_F$. With a point mass as initial distribution
 this is the usual single-start convention.
@@ -93,27 +116,26 @@ the inclusion proved in \cite[Appendix B, Proposition 10]{FGOlong}
 and recalled in \cite[p.~3]{FGKO}. We use the notation of these sources
 for the subclass printed as $\natural$-acyclic in \cite[p.~14:4]{CSV}.
 
-\keyphrase{The quantifiers in the converse}
-For a single initial state and accepting set the converse is false.
-For example $F=\varnothing$ hides every leak \cite[p.~14:4]{CSV}.
-If all starts and singletons are allowed, separation at all gaps does
-give \eqref{eq:uniform}. For each entry take separators for
-$((k-1)/m,1/m)$, $1\le k\le m$, and run them all in parallel.
-Output the largest accepted $k/m$, defaulting to zero. Acceptance at
-$k$ bounds the entry from below by $(k-1)/m$ strictly, and rejection at
-$k+1$ bounds it from above by $(k+1)/m$ strictly. The endpoints use
-$[0,1]$. No nesting assumption on the separators is necessary.
-Theorem~\ref{thm:equiv} gives a stronger converse using only the diagonal
-and a single finite grid.
+\keyphrase{When a single observation suffices}
+A prescribed pair $\alpha,F$ may hide a leak. The extreme case
+$F=\varnothing$ already appears in \cite[p.~14:4]{CSV}. The return
+experiment uses a different observation. It is itself a probabilistic
+automaton on $Q\times Q$, started uniformly on the diagonal. It keeps
+the first coordinate fixed, evolves the second by $P$ and accepts on
+the diagonal. Theorem~\ref{thm:matrix} says that a single sufficiently
+accurate estimate of its acceptance probability suffices.
 
-In fact, if $P$ has a leak, one state $i$ and one pair of thresholds
-from the grid $\{k/(4d):0\le k\le4d\}$ defeat every finite
-separator for the return probability $P_w(i,i)$. Thus the obstruction
-can be fixed before the separating automaton is chosen.
+For comparison, if separators are available for all starts, singleton
+targets and gaps, a finite grid recovers every entry. Run separators
+for $((k-1)/m,1/m)$, $1\le k\le m$, in parallel and output the largest
+accepted $k/m$, defaulting to zero. Acceptance at $k$ and rejection
+at $k+1$ bound the error by $1/m$, with the endpoints covered by
+$[0,1]$. No nesting is required. Theorem~\ref{thm:equiv} reduces these
+tests to a fixed grid on the diagonal.
 
 \subsection{Two examples}
 
-\begin{example}[A leak visible on repetitions]\label{ex:leak}
+\begin{example}[Sharpness at half a unit of trace]\label{ex:leak}
 Take
 \[
  P_a=\begin{pmatrix}1/2&1/2&0\\0&1&0\\0&0&1\end{pmatrix},
@@ -134,6 +156,23 @@ as $n$ grows. For fixed $n$ it tends to zero as $m$ grows.
 A machine with $s$ states reaches the same state on $w_n^{s!}$ and
 $w_n^{k s!}$ for every $k\ge1$. Choosing $n$ first and then $k$
 precludes even a separator at the two thresholds $1/4$ and $3/4$.
+
+Yet two machine states suffice for trace error at most $1/2$.
+Without a $b$ the trace is $2+2^{-|w|}$, so output $5/2$.
+Otherwise write $w=vba^k$. Just after the last $b$, rows 1 and 2
+put masses $p,q\in[0,1]$ on state 1 and the remaining mass on
+the absorbing state 3. With $t=2^{-k}$ the trace is
+$1+pt+q(1-t)\in[1,2]$, so output $3/2$. The machine need only
+remember whether it has seen a $b$.
+
+One can even make the error strictly smaller than $1/2$ on each
+word. Output 3 on the empty word. On words containing $b$, we have
+$p<1$ because a chain starting at 1 can stay there until the first
+$b$ and then move to 3 forever. Since $t>0$, the trace is strictly
+below 2. When both of the first two diagonal entries vanish, output
+1 exactly. Otherwise keep the preceding estimates. The extra tests
+are regular since the support updates by relation multiplication.
+The errors approach $1/2$ along $a^n$ as $n\to\infty$.
 \end{example}
 
 \begin{example}[Unbounded branching without a leak]\label{ex:mix}
@@ -149,8 +188,38 @@ states and singleton closed parts, which the other constant block
 does not preserve.
 \end{example}
 
-\subsection{Method and related work}
+\subsection{What the proof requires}
 
+Fijalkow, Gimbert and Oualhadj introduced leaktightness in the study
+of the value~1 problem \cite{FGO}. The extended Markov monoid of
+Fijalkow, Gimbert, Kelmendi and Oualhadj \cite{FGKO} detects leaks
+using supports alone. Their lower bound singles out transitions
+that carry a definite amount of probability. It leaves a numerical
+problem. Two letters resetting to $(3/4,1/4)$ and $(1/4,3/4)$ have
+the same support and a common positive lower bound, yet their
+row distance is one.
+
+To estimate products, rounding after each letter risks an error
+proportional to the word length. Instead we bound the error at each
+level of a stabilization tree of bounded height. The main issue is
+a node with arbitrarily many children.
+
+Our proof uses a separate decomposition into closed classes at each
+idempotent label of a stabilization tree. A prefix drives mass into the
+closed classes. A suffix makes the entrance state within each class
+nearly irrelevant. The two estimates allow us to replace the middle
+simultaneously for all starting states. We maintain a lower bound on
+selected entries even for words newly admitted by a replacement.
+This last invariant allows the argument to be iterated up the tree.
+
+The result is a cover by regular languages. Each language has a word
+that is a subsequence of every member, approximates every product
+and preserves its support. For a fixed table the length of this word
+is polynomially bounded in $\log(1/\ep)$ as $\ep$ tends to zero.
+The number of states needed to select such a representative is a
+separate question.
+
+\keyphrase{Related approximation results}
 Paz studied both approximation of scalar events and approximation of
 cut-point languages \cite[Chapter III.B.5]{Paz71}. The finite grid
 argument above is in the spirit of his Propositions~5.3--5.4.
@@ -162,31 +231,24 @@ readout under a different hypothesis on accepting runs. The finite
 ambiguity result of \cite[Theorem 4]{FRW} gives regularity of an exact
 strict cut in its own setting.
 
-Our proof uses a separate decomposition into closed classes at each
-idempotent label of a stabilization tree. A prefix drives mass into the
-closed classes. A suffix makes the entrance state within each class
-nearly irrelevant. The two estimates allow us to replace the middle
-simultaneously for all starting states. We maintain a lower bound on
-selected entries even for words newly admitted by a replacement.
-This last invariant allows the argument to be iterated up the tree.
-
 Fixed-height tree languages were already known to be regular
 \cite[Lemma 12.5]{Tor}. The marked products below are related to
 the polynomial closure constructions of Pin and Weil \cite{PW} and
 Branco and Pin \cite{BP}. Retaining the two ends of an idempotent
 product also occurs in summaries for sequential flows
-\cite[Definition 24]{GMT}. A fixed support label alone cannot
-guarantee small numerical diameter. Two strictly positive matrices
-whose rows are respectively $(3/4,1/4)$ and $(1/4,3/4)$ have identical
-support and row distance one.
+\cite[Definition 24]{GMT}.
 
-\keyphrase{Reading guide}
-Sections~\ref{sec:algebra}--\ref{sec:cover} prove sufficiency.
-Section~\ref{sec:spectrum} proves necessity and the spectral and
-diagonal criteria. Section~\ref{sec:consequences} relates the cover
-to language classes, values and finite monoids. Section~\ref{sec:states} compares state complexity for
-three observations of one fixed table. Appendix~\ref{sec:height}
-proves the tree bound and Appendix~\ref{sec:probe} treats a separate
-online memory question. Appendix~\ref{sec:certificates} refines the
-two-state example at a fixed cut. Appendix~\ref{sec:verification}
-describes the verification of the proofs and finite calculations.
+In matrix monoid theory the trace pairing with a basis determines
+an element of a semisimple rational matrix algebra
+\cite[Section~2.2]{AGLSW}. Here we use only a coarse estimate of
+$\operatorname{tr}P_w$. Testing the same machine on repeated words
+exposes changes in the number of closed classes.
+
+\keyphrase{The cost of an observation}
+Equivalence at the level of existence leaves a quantitative question.
+Section~\ref{sec:states} gives a fixed two-state table for which a
+matrix estimate costs a factor of order $\log^2(1/\ep)$ more states
+than an estimate of one acceptance probability. The latter takes
+order $1/\ep$ states. A single threshold decision with gap $\ep$
+costs strictly less even in the worst case over threshold locations.
+Appendix~\ref{sec:certificates} refines the bounds at one fixed cut.

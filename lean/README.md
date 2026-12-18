@@ -23,30 +23,34 @@ python lean/check.py --driver /path/to/check.mjs
 
 | File | Project axiom reports | Controls | Signature checks |
 | --- | ---: | ---: | ---: |
-| [Paper.lean](Paper.lean) | 241 | 4 | 43 |
+| [Paper.lean](Paper.lean) | 246 | 4 | 47 |
 | [Example.lean](Example.lean) | 5 | 4 | 2 |
 | [BinaryAccuracy.lean](BinaryAccuracy.lean) | 7 | 4 | 3 |
 | [PressureBarrier.lean](PressureBarrier.lean) | 2 | 4 | 2 |
 | [Threshold.lean](Threshold.lean) | 21 | 4 | 5 |
-| Total | 276 | 20 | 55 |
+| Total | 281 | 20 | 59 |
 
 The controls have known dependencies. Each project report must use only a subset of `propext`, `Classical.choice` and `Quot.sound` plus any specific compiled decision dependencies listed [below](#certificate-dependencies). Use the first command for the full audit or the second to select the three quantitative files. The same selection works with `--driver`.
 
 ## Where to start
 
-The principal theorem [`LT.Paper.criterion`](Paper.lean#L17152) bundles five equivalences with the same leaktightness condition. [`LT.Paper.separation`](Paper.lean#L17168) applies the result to a single initial state and a chosen accepting set. The formalization uses entrywise error. In dimension $d$, entrywise accuracy $\varepsilon/(2d)$ gives a maximum absolute row-sum bound of at most $\varepsilon/2$.
+[`LT.Paper.traceMatrixIff`](Paper.lean#L17258) proves the equivalence between a single trace estimate with uniform error below half a unit and matrix estimates at every positive accuracy. [`LT.Paper.traceIff`](Paper.lean#L17229) relates the trace estimate to leaktightness. The quantifier order in [`LT.Paper.TraceTest`](Paper.lean#L17225) fixes the error bound before the word.
+
+[`LT.Paper.criterion`](Paper.lean#L17191) bundles five equivalences with the same leaktightness condition. [`LT.Paper.separation`](Paper.lean#L17207) applies the result to a single initial state and a chosen accepting set. The formalization uses entrywise error. In dimension $d$, entrywise accuracy $\varepsilon/(2d)$ gives a maximum absolute row-sum bound of at most $\varepsilon/2$.
 
 | Paper | Declaration |
 | --- | --- |
-| Definition 1.1 and the discussion after Lemma 4.1 | [`LT.LeakBridge.MatrixLeak`](Paper.lean#L17027) and [`LT.LeakBridge.matrixLeaktight_iff`](Paper.lean#L17129) |
+| Definition 1.1 and the discussion after Lemma 4.1 | [`LT.LeakBridge.MatrixLeak`](Paper.lean#L17066) and [`LT.LeakBridge.matrixLeaktight_iff`](Paper.lean#L17168) |
+| Theorem 1.2 | [`LT.Paper.traceMatrixIff`](Paper.lean#L17258) and [`LT.Paper.traceIff`](Paper.lean#L17229) |
 | Corollary 1.3 for mixed starts | [`LT.Value.mixedRegular`](Paper.lean#L8023) |
-| Theorem 2.2 and Lemma 2.4 | [`FT.FGKO.theorem314`](Paper.lean#L15923) and [`LT.Input.fgko315`](Paper.lean#L16386) |
-| Theorem 3.2 and Corollary 3.3 | [`LT.ShortWitness.explicitCover`](Paper.lean#L16403) and [`LT.Input.explicitSubsequence`](Paper.lean#L16441) |
-| Lemma 4.2 and Proposition 4.3 | [`LT.Paths.traceJump`](Paper.lean#L12485) and [`LT.Paths.diagonalWindow`](Paper.lean#L11980) |
-| Theorem 4.4 | [`LT.Paper.criterion`](Paper.lean#L17152) |
+| Example 1.4, including strict pointwise error | [`LT.TraceEndpoint.sharp`](Paper.lean#L17460) and [`LT.TraceEndpoint.pointwise`](Paper.lean#L17465) |
+| Theorem 2.2 and Lemma 2.4 | [`FT.FGKO.theorem314`](Paper.lean#L15962) and [`LT.Input.fgko315`](Paper.lean#L16425) |
+| Theorem 3.2 and Corollary 3.3 | [`LT.ShortWitness.explicitCover`](Paper.lean#L16442) and [`LT.Input.explicitSubsequence`](Paper.lean#L16480) |
+| Lemma 4.2 and Proposition 4.3 | [`LT.Paths.traceJump`](Paper.lean#L12071) and [`LT.Paths.traceWindow`](Paper.lean#L12087) |
+| Theorem 4.4, together with the trace equivalence above | [`LT.Paper.criterion`](Paper.lean#L17191) |
 | Corollary 5.2 | [`LT.Quant.profinite`](Paper.lean#L11682) |
-| Appendix A | [`LT.SwapHeight.minimum`](Paper.lean#L16635) and [`LT.SwapHeight.shortest`](Paper.lean#L16674) |
-| Appendix B | [`LT.Quant.measureLeastCost`](Paper.lean#L13456) and [`LT.Quant.measureExactLower`](Paper.lean#L13471) |
+| Appendix A | [`LT.SwapHeight.minimum`](Paper.lean#L16674) and [`LT.SwapHeight.shortest`](Paper.lean#L16713) |
+| Appendix B | [`LT.Quant.measureLeastCost`](Paper.lean#L13495) and [`LT.Quant.measureExactLower`](Paper.lean#L13510) |
 
 The leak bridge relates numerical idempotence of a limit matrix to idempotence of its support at the level of existence of a leak. These conditions can differ for a particular matrix. The formal proofs sometimes use a different argument from the manuscript.
 
