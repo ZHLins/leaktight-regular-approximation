@@ -1,5 +1,13 @@
 \section{Support pairs and the lower bound}\label{sec:algebra}
 
+A positive transition can be arbitrarily unlikely in a long word.
+We will keep two relations for each piece of a word. The upper
+relation records all possible transitions. For a leaktight table
+the lower one singles out transitions carrying a guaranteed amount
+of mass.
+The key point is to make that guarantee depend only on the height
+of a decomposition, even at a node with arbitrarily many children.
+
 For a relation $L$ write $iLj$ for $(i,j)\in L$. Every nonempty
 path in an idempotent relation can be shortened to one edge. Thus every
 state has an edge to a recurrent state, and each closed class induces
@@ -72,11 +80,13 @@ The strict bound for stabilization monoids is stated in
 under the displayed absorption laws. For the qualitative implication
 of Theorem~\ref{thm:matrix}, any uniform finite height would suffice.
 
-\subsection{What the absence of a witness buys}
+\subsection{A common destination in each closed class}
 
 Assume for now that $\Gplus$ contains no leak witness.
-The following observation will be used both to propagate lower bounds
-and to contract differences of probability distributions.
+An $E$-edge may carry very little mass. Nevertheless, inside any
+closed class of $E$ we can find one destination that every starting
+state in the class reaches by an $L$-edge. This is the only mixing
+property we will need.
 
 \begin{lemma}\label{lem:columns}
 Fix an idempotent pair $(L,E)$. If $t\in\rec(L)$ and $tEq$,

@@ -1,10 +1,19 @@
 \section{Detecting a leak by powers and diagonal entries}
 \label{sec:spectrum}
 
-A leak changes the number of closed classes when one takes a limit.
-This change is visible in the trace of a matrix projection.  It also
-forces a discrepancy in one diagonal entry that persists against
-\emph{every} finite observer.
+Example~\ref{ex:leak} suggests two experiments. Repeat a word a
+fixed number of times and let its leaking transition become rare.
+Alternatively, fix the word first and repeat it long enough for even
+a rare transition to matter. The example gives two different return
+probabilities. Why should every leak have this effect, even if we
+cannot identify a suitable return state in advance?
+
+We will count closed classes. Passing to the limit can create an
+extra closed class, and the trace of a limiting power records this
+integer change. At least one diagonal entry must therefore change
+by a definite amount. A finite observer, meanwhile, eventually
+repeats its state. Factorial exponents remove any dependence on the
+period of that repetition.
 
 \subsection{Powers of stochastic matrices}
 
@@ -139,6 +148,11 @@ Use \eqref{eq:factorial-machine} with $u=w_n^{k!}$ and $v=w_n^{\ell!}$.
 
 \subsection{Equivalent criteria}
 
+The criteria below give three ways to detect the same obstruction.
+One looks for eigenvalues approaching the unit circle from inside,
+one asks whether taking the limiting power commutes with taking a
+limit of products, and one tests only return probabilities.
+
 \begin{theorem}\label{thm:equiv}
 Fix $0<\eta<1/(2d)$ and put $h=1/(4d)$.  The following conditions
 are equivalent.
@@ -163,8 +177,9 @@ a regular language $L_{i,k}$ with
 \end{theorem}
 
 \begin{proof}
-The forward approximation theorem, Theorem~\ref{thm:matrix}, gives
-(i) $\Rightarrow$ (ii).
+Section~\ref{sec:cover} proves (i) $\Rightarrow$ (ii). We show
+that (ii) implies each of the remaining tests and that a leak
+violates each test.
 
 \smallskip
 \noindent\emph{The spectral criterion.}

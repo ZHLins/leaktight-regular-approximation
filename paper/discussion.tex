@@ -1,75 +1,29 @@
-\section{Scope and verification}\label{sec:scope}
+\section{Scope and open questions}\label{sec:scope}
 
-For rational input the algebraic test in Theorem~\ref{thm:fgko}
-decides the equivalent table properties. The construction in
-Section~\ref{sec:cover} is finite but its size can be large.
-For $a=|A|$, $b$ the number of idempotent elements in the support
-monoid and $D=(2K)^H$, the number of distinct pattern descriptions
-is at most
-\[
-              1+\sum_{m=1}^D a^m b^{m-1}.
-\]
-This counts descriptions before determinization. It gives no matching
-state lower bound for general leaktight tables. Even for the specific
-binary table in Section~\ref{sec:states} the optimal exponent of
-$S_{u,x_*}(y)$ remains undetermined. Its proved lower and upper
-exponents are approximately $0.669916$ and $0.846154$.
-A separate question is how much the exponent
-in \eqref{eq:short} can be reduced by using information beyond the
-height of the decomposition. The example in Appendix~\ref{sec:height}
-separates these two measures even for permutation matrices.
+The equivalences of Theorem~\ref{thm:equiv} hold in every finite
+dimension. They concern a fixed table and words of unbounded length.
+For rational input, the finite algebraic test of Theorem~\ref{thm:fgko}
+decides whether the equivalent conditions hold. Two quantitative
+questions remain even when the answer is positive.
 
-\keyphrase{Formal proofs}
-The accompanying Lean~4 development treats arbitrary real stochastic
-tables. It includes the tree bound, the leak-witness criterion,
-regular approximation, the diagonal tests, the spectral criterion,
-continuity on the closure and the short-subsequence theorem.
-It also treats the memory model of Appendix~\ref{sec:probe}.
-The file proves equivalence of Definition~\ref{def:leak} with the
-support-idempotent limit convention used internally.
-Some arguments here are shorter than their formal counterparts.
-In particular the spectral converse uses a trace estimate in this
-paper, while the formal development also gives a recurrence argument.
-The effective enumeration of patterns in Section~\ref{sec:cover}
-is a mathematical algorithm. The accompanying formal proof of cover
-existence does not require deciding whether a given pattern has small
-diameter.
+\keyphrase{From short words to small machines}
+A short representative is useful only if a machine can determine
+which representative to use. With $a$ letters and $b$ idempotent
+supports, there are at most $a^m b^{m-1}$ descriptions with $m\ge1$
+marks. Recognizing several such languages simultaneously can cost
+many more states. The length estimate \eqref{eq:short} therefore
+leaves open how efficiently the machine itself can be constructed.
+Even the exponent in that length estimate may overstate what is
+necessary. Appendix~\ref{sec:height} gives a permutation example
+where a tall tree and a very short representative coexist.
 
-The two entry points in the accompanying file \textsf{Paper.lean}
-are \textsf{LT.Paper.criterion} and \textsf{LT.Paper.separation}.
-The first groups the equivalences of Theorem~\ref{thm:equiv}, using
-entrywise error as in Section~\ref{sec:intro}. The second gives the
-single-start case of Corollary~\ref{cor:csl}. Both use numerical
-idempotence of the limit. Table~\ref{tab:formal} lists further
-declarations. The recorded checks used the Lean~4.36 WebAssembly
-runtime with Mathlib and strict elaboration settings.
-
-The files \textsf{BinaryAccuracy.lean}, \textsf{Threshold.lean} and
-\textsf{PressureBarrier.lean} treat Section~\ref{sec:states} and
-Appendix~\ref{sec:certificates}. Each two-state matrix is represented
-by its action on the two initial probabilities 0 and 1.
-The matching matrix, scalar and three-block bounds use only the
-standard Lean axioms. Three finite integer checks for the sharper
-estimates use \textsf{native\_decide} and thus also rely on compiled
-evaluation. The companion checker reports these dependencies separately.
-The analytic distinction between all three costs is independent of those
-checks.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Statement & Lean declaration \\
-\midrule
-Leak conventions & \textsf{LT.LeakBridge.matrixLeaktight\_iff}\\
-Tree height & \textsf{FT.FGKO.theorem314}\\
-Cover and representatives & \textsf{LT.ShortWitness.explicitCover}\\
-Fixed diagonal obstruction & \textsf{LT.Paths.diagonalWindow}\\
-Profinite extension & \textsf{LT.Quant.profinite}\\
-Memory with a failure budget & \textsf{LT.Quant.measureLeastCost}\\
-\bottomrule
-\end{tabular}
-\caption{Selected entry points in the formal development.}
-\label{tab:formal}
-\end{table}
+\keyphrase{Thresholds in higher dimensions}
+Section~\ref{sec:states} exhibits strict savings on one two-state
+table. Its argument uses the order on a line. In higher dimensions
+a suffix still turns the final threshold test into a linear inequality
+on the current distribution, but there need be no common ordering
+of the resulting cuts. Can one bound the cost of preserving these
+comparisons without approximating the entire distribution?
+Even on the line, the bounds in Theorem~\ref{thm:fixed-cut} leave
+a gap between the number of distinguishable prefixes and the size
+of the best separator constructed here.

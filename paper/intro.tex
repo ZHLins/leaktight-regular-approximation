@@ -13,6 +13,13 @@ transition between recurrent states. We show that this qualitative
 restriction controls approximation of every transition probability,
 including those invisible to a prescribed acceptance test.
 
+A first attempt would round the current product to a finite grid
+after each letter. Multiplication by a stochastic matrix does not
+increase the existing error, but the next rounding adds a new one.
+A bound proportional to the length of the input is useless here.
+Our construction instead arranges that errors accumulate over a
+bounded number of levels, however long the word is.
+
 \subsection{Statements and conventions}
 
 Let $A$ be a finite alphabet and $Q$ a nonempty finite set of $d$ states.
@@ -173,10 +180,13 @@ guarantee small numerical diameter. Two strictly positive matrices
 whose rows are respectively $(3/4,1/4)$ and $(1/4,3/4)$ have identical
 support and row distance one.
 
+\keyphrase{Reading guide}
 Sections~\ref{sec:algebra}--\ref{sec:cover} prove sufficiency.
 Section~\ref{sec:spectrum} proves necessity and the spectral and
-diagonal criteria. Section~\ref{sec:consequences} gives further
-consequences. Section~\ref{sec:states} compares state complexity for
-three observations of one fixed table. The appendices prove the height
-bound, analyze online memory for a single query and give the integer
-certificates for the quantitative bounds.
+diagonal criteria. Section~\ref{sec:consequences} relates the cover
+to language classes, values and finite monoids. Section~\ref{sec:states} compares state complexity for
+three observations of one fixed table. Appendix~\ref{sec:height}
+proves the tree bound and Appendix~\ref{sec:probe} treats a separate
+online memory question. Appendix~\ref{sec:certificates} refines the
+two-state example at a fixed cut. Appendix~\ref{sec:verification}
+describes the verification of the proofs and finite calculations.

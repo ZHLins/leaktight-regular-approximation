@@ -20,22 +20,23 @@ For any initial distribution and accepting set, the forward implication yields a
 | [Section 4](paper/spectral.tex) | Six equivalent conditions, including a uniform nonperipheral spectral gap, continuity of the factorial-power limit and tests observing only diagonal entries |
 | [Section 5](paper/consequences.tex) | Polynomial closure, star-free languages under an aperiodicity assumption, value bounds and profinite extension |
 | [Section 6](paper/states.tex) | State costs of estimating a matrix, estimating a probability and separating a threshold |
-| [Section 7](paper/discussion.tex) | Scope, remaining questions and verification |
+| [Section 7](paper/discussion.tex) | Scope, state counts and the higher-dimensional question |
 | [Appendix A](paper/height.tex) | A height bound for stabilization trees and a [sharp two-state example](paper/tight.tex) |
 | [Appendix B](paper/probe.tex) | Persistent memory for a single query with a specified failure budget |
-| [Appendix C](paper/certificates.tex) | Integer certificates for sharper threshold bounds and a limitation of the upper-bound method |
+| [Appendix C](paper/certificates.tex) | A fixed cut on two alphabets, quantitative bounds and the finite inputs to the inductions |
+| [Appendix D](paper/verification.tex) | Formal proof guide, certificate dependencies and executable checks |
 
 ## Three observation costs on one binary table
 
-[Theorem 6.1](paper/states.tex) compares three questions on the same positive two-state table. The initial probability $u$ can be any fixed number in $[0,1]$. The table below uses the same error or gap $y$ throughout.
+[Theorem 6.1](paper/states.tex) compares three questions on the same positive two-state table with an arbitrary fixed initial probability. It uses the order of the letters to vary the translation, their counts to vary the slope, and inverse images of a threshold to decide which distinctions a suffix can detect. This argument needs no numerical certificates.
 
-| Requested output | State complexity as $y$ tends to zero |
+| Requested output | State complexity as the error or gap $y$ tends to zero |
 | --- | --- |
 | Whole matrix | $\Theta(y^{-1}\log^2(1/y))$ |
 | One acceptance probability | $\Theta(y^{-1})$ |
-| One threshold at $x_*=30165/92416$ | $\Omega(y^{-\log_{81}(1899/100)})$ and $O(y^{-11/13})$ |
+| One threshold, uniformly in its location | $O(y^{-\alpha})$ for some $\alpha<1$ |
 
-The last upper bound holds uniformly over thresholds. The optimal binary exponent at $x_*$ remains open in this analysis. With only the three complete blocks `BAA`, `ABA` and `AAB` as letters, the threshold cost at $x_*$ is exactly $\Theta(y^{-\log_3 2})$.
+[Theorem C.1](paper/certificates.tex) then fixes $x_*=30165/92416$. With only the three complete blocks `BAA`, `ABA` and `AAB` as letters, the cost is $\Theta(y^{-\log_3 2})$. For arbitrary binary inputs, the lower bound is $\Omega(y^{-\log_{81}(1899/100)})$ and the upper bound is $O(y^{-11/13})$. The upper bound is uniform over thresholds. The exact binary growth rate at $x_*$ remains undetermined.
 
 To generate and check a threshold DFA and verify the integer certificates in [Appendix C](paper/certificates.tex), run the following from the repository root with Python 3.10 or later.
 
@@ -46,7 +47,7 @@ python code/verify_bounds.py
 python code/test_threshold.py
 ```
 
-The [separator](code/threshold.py) protects the comparisons that short suffixes can make. It works with rational numbers. The [certificate checks](code/verify_bounds.py) verify one-step inequalities that extend to arbitrary lengths by induction. The two strict separations between observation costs and the sharp three-block theorem hold independently of the three numerical certificates.
+The [separator](code/threshold.py) protects the comparisons that short suffixes can make. It works with rational numbers. The [certificate checks](code/verify_bounds.py) verify one-step inequalities that extend to arbitrary lengths by induction. The three-block result uses 35 explicit word identities to start an induction. The sharper binary estimates and the interval result use the separate integer vectors in [Appendix D](paper/verification.tex).
 
 ## Run the matrix example
 
@@ -69,7 +70,7 @@ The author directed the research and used OpenAI Codex throughout the project. C
 
 ## Build the manuscript
 
-Run the following in a shell with Tectonic installed. The bibliography and all figure definitions are included in the LaTeX sources.
+Run the following in a shell with Tectonic installed. The bibliography is included in the LaTeX sources.
 
 ```sh
 cd paper

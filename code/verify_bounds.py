@@ -1,4 +1,4 @@
-"""Check the integer witnesses of Section 6 and Appendix C, without searching."""
+"""Check the integer witnesses of Appendix C, without searching."""
 
 from fractions import Fraction as Q
 import json

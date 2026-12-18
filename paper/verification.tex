@@ -1,0 +1,79 @@
+\section{Guide to the proofs and computations}\label{sec:verification}
+
+The \href{https://github.com/ZHLins/leaktight-regular-approximation}{companion
+repository} contains the proofs, programs and certificate data.
+The recorded checks used Lean~4.36 WebAssembly with Mathlib and
+strict elaboration settings.
+
+\keyphrase{General results}
+In \textsf{Paper.lean}, \textsf{LT.Paper.criterion} groups the
+equivalences of Theorem~\ref{thm:equiv} for real stochastic tables,
+using entrywise error as in Section~\ref{sec:intro}.
+The declaration \textsf{LT.Paper.separation} gives the single-start
+case of Corollary~\ref{cor:csl}. The formalization also proves the
+equivalence of the two leak conventions discussed after
+Lemma~\ref{lem:factorial}.
+
+\keyphrase{Observation costs}
+The files \textsf{BinaryAccuracy.lean}, \textsf{Threshold.lean} and
+\textsf{PressureBarrier.lean} treat Section~\ref{sec:states} and
+Appendix~\ref{sec:certificates}. Theorem~\ref{thm:cost} and the
+matching three-block bounds use only the standard Lean axioms.
+The 35 finite identities in Appendix~\ref{sec:certificates} are
+checked by the kernel. Three further checks for the integer vectors
+below use \textsf{native\_decide} and rely on compiled evaluation.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+Leak conventions & \textsf{LT.LeakBridge.matrixLeaktight\_iff}\\
+Tree height & \textsf{FT.FGKO.theorem314}\\
+Cover and representatives & \textsf{LT.ShortWitness.explicitCover}\\
+Fixed diagonal obstruction & \textsf{LT.Paths.diagonalWindow}\\
+Profinite extension & \textsf{LT.Quant.profinite}\\
+Memory with a failure budget & \textsf{LT.Quant.measureLeastCost}\\
+Matrix state complexity & \textsf{Accuracy.matrix\_theta}\\
+Threshold rounding & \textsf{Separation.System.quantize}\\
+Three-block estimate & \textsf{Separation.three\_theta}\\
+Binary threshold bounds & \textsf{Separation.binary\_bounds}\\
+\bottomrule
+\end{tabular}
+\caption{Selected entry points in the formal development.}
+\label{tab:formal}
+\end{table}
+
+\keyphrase{Reproducing the checks}
+The script \textsf{code/verify\_bounds.py} uses exact arithmetic
+to verify the 35 identities, the 81 block maps in
+\textsf{Threshold.lean} and the inequalities for the vectors in
+\textsf{lean/data}. Each vector supplies the premise of an induction
+over all word lengths.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrl l@{}}
+\toprule
+File & Cells & System & Verified condition\\
+\midrule
+\textsf{binary.txt} & 16,384 & Two letters & \eqref{eq:super}, $t=11/2$\\
+\textsf{blocks.txt} & 32,768 & 81 blocks & $100Lw\ge1899w$\\
+\textsf{interval.txt} & 8,960 & Three blocks & $2000Lw\ge3999w$\\
+\bottomrule
+\end{tabular}
+\caption{Integer certificates. The first row has an additional singleton at 1.}
+\label{tab:grids}
+\end{table}
+
+\keyphrase{Executable machines}
+The general rational constructor in \textsf{code/construct.py} uses
+a separate search algorithm. The file \textsf{Example.lean} proves
+the guarantees of the bundled instance. For \eqref{eq:binary},
+\textsf{code/threshold.py} implements Lemma~\ref{lem:protect},
+checks the rounding inequalities and tests language equivalence with
+the exported DFA. The Python programs have no end-to-end formal
+verification.

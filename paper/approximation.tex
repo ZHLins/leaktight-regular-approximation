@@ -1,6 +1,14 @@
 \section{Uniform approximation by marked products}\label{sec:cover}
 
-Assume throughout this section that $P$ is leaktight. Use $H$ from
+Assume throughout this section that $P$ is leaktight. The tree
+bound controls depth but leaves a problem at wide nodes. We cannot
+store a summary for every child of such a node. Instead we keep a
+fixed number of children at each end and allow a regular language in
+the middle. Two facts need proof. Replacing the middle must change
+the product very little, and every new word admitted this way must
+still satisfy the estimates required one level higher.
+
+Use $H$ from
 \eqref{eq:height} and put
 \[
               \delta=\min\{1/2,b_H\},\qquad \rho=1-\delta .
@@ -11,6 +19,13 @@ At a wide node of height at most $H$, the immediate children
 give blocks for the same pair. Their entries need not agree.
 
 \subsection{Replacing the middle}
+
+Think of a distribution passing first through $X$, then through
+one of two possible middles, and finally through $Z$. Once the
+distribution is in a closed class, the middles may redistribute it
+within that class in completely different ways. The suffix only has
+to erase this within-class difference. Mass still outside the closed
+classes at the end of the prefix is charged in full.
 
 \begin{lemma}\label{lem:middle}
 Let $X$ be a product of $a$ blocks and $Z$ a product of $b$ blocks for
@@ -52,17 +67,10 @@ Replace the end blocks one at a time after replacing the middle.
 Submultiplicativity gives \eqref{eq:changed}.
 \end{proof}
 
-\begin{figure}[ht]
-\centering
-\begin{tabular}{ccc}
-$B_1\cdots B_K$ & $M\longmapsto N$ & $B'_1\cdots B'_K$ \\[3pt]
-\small transient mass $\le\rho^K$ & \small preserve each class &
-\small contraction $\le\rho^K$
-\end{tabular}
-\caption{The prefix controls where the distribution lies. The suffix
-controls differences inside a closed class. The length of the middle
-does not enter either estimate.}\label{fig:middle}
-\end{figure}
+The two terms in \eqref{eq:middle} have different jobs. The prefix
+controls how much mass might still change class. The suffix controls
+how much the choice of a state inside a class can matter. There is no
+requirement that the blocks commute or share a stationary distribution.
 
 The class-preservation hypothesis is essential. If the end blocks
 are identities on two states, the identity middle and a transposition
@@ -71,6 +79,11 @@ the allowed middles have support $E$ or $I$. This extra restriction
 also permits an exact support calculation at the next level.
 
 \subsection{A finite family of languages}
+
+The replacement estimate is numerical. To obtain a finite machine
+we must also describe, by a regular language, which replacements are
+allowed. We mark the letters that survive the construction. In each
+gap we remember only a constraint on the support of the missing word.
 
 A support language is an inverse image of a subset of the finite
 monoid $s(A^*)$. Write
@@ -108,6 +121,12 @@ marks. For rational inputs the cover can be computed.
 \end{theorem}
 
 \begin{proof}
+The cover need not be a partition. A word can have several trees,
+and even one pattern can admit several choices of the marked
+positions. We prove coverage by following a tree, but we prove
+the error bound for every factorization that the resulting pattern
+allows.
+
 Fix a common integer $K\ge2$, to be chosen at the end, and define
 \[
  B_0=0,\qquad B_{h+1}=2K B_h+4\rho^K,\qquad D_h=(2K)^h .
@@ -122,8 +141,9 @@ belongs to at least one of these patterns.
 \item Each pattern has at most $D_h$ marks and matrix diameter at most
 $B_h$.
 \end{enumerate}
-The second assertion applies even to words for which the construction
-does not supply a tree of the stated label.
+The second assertion is what allows the induction to continue.
+It applies even to newly admitted words for which we have no tree
+of the stated label.
 
 \keyphrase{Leaves and products}
 At height zero include $J$ for the identity leaf and $JaJ$ for each
@@ -151,14 +171,17 @@ Still for $e^\#$ include all products
 If the family is nonempty then $E$ is realized as a support.
 When $E\ne I$, no pattern in that family can equal $J$ or have zero
 marks, by the exact support invariant. Thus \eqref{eq:wide} is indeed
-a pattern after absorbing adjacent $J$ factors. It has at most $2KD_h$ marks. This rule covers every tree with at least $2K$ children. The omitted list has product support $E$ if it contains any children
+a pattern after absorbing adjacent $J$ factors. It has at most
+$2KD_h$ marks. This rule covers every tree with at least $2K$ children.
+The omitted list has product support $E$ if it contains any children
 and $I$ otherwise. We count children even if they read
 empty words.
 
 Consider \emph{any} matching word, with any one matching factorization.
 Removing the first and last end factors leaves at least one factor
-of support $E$ on each side of the gap, since $K\ge2$. The interior
-therefore has support $E$, whether the gap has support $I$ or $E$.
+of support $E$ on each side of the gap, since $K\ge2$. In particular, even if the middle is deleted altogether,
+the interior has support $E^{K-1}IE^{K-1}=E$. The same holds when
+the gap has support $E$.
 Lemma~\ref{lem:node} proves the second assertion. This is why a
 substitution in a descendant remains valid at an ancestor.
 
@@ -194,6 +217,14 @@ Delete the gap words in any matching factorization of $w$ in a
 cover member. The representative belongs to the same member.
 \end{proof}
 
+\subsection{Turning an overlapping cover into a machine}
+
+A tempting choice of state is the list of patterns containing the
+current prefix. Such a list need not determine the next list. For
+instance, $\emp$ and $a$ have the same membership in $\{ab\}$ and
+its complement, yet appending $b$ distinguishes them. We keep the
+states of the recognizers so that every future update is determined.
+
 \begin{proof}[Proof of the forward implication of Theorem~\ref{thm:matrix}]
 Use the cover with accuracy $\min\{1,\ep\}$. Take the synchronous
 product of complete deterministic recognizers for all its members.
@@ -205,9 +236,8 @@ $T(q)=P_{v_q}$. Reachable representatives can be found by breadth-first
 search. All steps are effective over rational data.
 \end{proof}
 
-A product state records the actual recognizer states. The current
-membership bits alone may fail to determine the next bits. For instance,
-$\emp$ and $a$ have the same membership in $\{ab\}$ and its complement,
-yet appending $b$ distinguishes them. One may alternatively output
-the marked representative of the first matching member. It is then
-a subsequence of the input but need not reach the same product state.
+There are two useful choices of readout. The reaching word $v_q$
+above returns to the same machine state. Alternatively one may output
+the matrix of the short marked representative of the first matching
+pattern. That word is a subsequence of the input, though it may reach
+a different state. Both choices give the same error guarantee.

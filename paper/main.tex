@@ -41,24 +41,27 @@
 \maketitle
 
 \begin{abstract}
-We characterize the finite stochastic transition tables whose word products
-can be approximated uniformly by a deterministic finite automaton with matrix
-outputs. This is possible at every positive accuracy exactly when the table
-is leaktight. The forward implication answers a question of Chadha, Sistla
-and Viswanathan at CSL 2018. For the converse, a single sufficiently accurate
-simultaneous estimate of the diagonal already suffices.
-The same condition characterizes a uniform gap between the nonperipheral
-spectrum of all word products and the unit circle, and continuity of the
-factorial-power limit on their closure.
-Our construction gives a finite cover by marked products of support
-languages. Each member has a common subsequence representative that preserves
-the support and approximates every row. The length bound is polynomial
-in the logarithm of the inverse accuracy for a fixed table.
-On one positive two-state binary table, approximating the whole
-matrix needs $\Theta(\ep^{-1}\log^2(1/\ep))$ states, estimating one
-acceptance probability needs $\Theta(\ep^{-1})$, and separating a
-single threshold at gap $\ep$ needs $O(\ep^{-11/13})$. At a fixed
-rational threshold we also prove a polynomial lower bound.
+Fix a finite alphabet of stochastic matrices. Can a deterministic finite automaton
+estimate their product to any prescribed accuracy, uniformly over words
+of arbitrary length? We prove that this is possible exactly for
+leaktight tables.
+This answers the leaktight case of a question of Chadha, Sistla and
+Viswanathan at CSL 2018 about separating two acceptance thresholds.
+
+The proof replaces long stretches of a word while controlling every
+row of the product. A prefix moves most of the mass into closed
+classes. A suffix makes the point of entry into each class nearly
+irrelevant. Applying these estimates at a bounded number of levels
+gives a finite regular cover. Each member has a common subsequence
+that preserves support and approximates the product. Its length grows
+at most polynomially in the logarithm of the inverse accuracy.
+
+Conversely, a leak can be detected in a single return probability.
+Leaktightness is also equivalent to a uniform spectral gap for
+nonperipheral eigenvalues and to continuity of the factorial-power
+limit on the closure of the word products. Finally, on one fixed two-state table we show that each step
+from a matrix estimate to a scalar estimate to a single threshold
+decision strictly reduces the asymptotic state cost.
 \end{abstract}
 
 \input{intro}
@@ -66,8 +69,8 @@ rational threshold we also prove a polynomial lower bound.
 \input{approximation}
 \input{spectral}
 \input{consequences}
-\input{states}
 \clearpage
+\input{states}
 \input{discussion}
 \clearpage
 \appendix
@@ -80,6 +83,8 @@ rational threshold we also prove a polynomial lower bound.
 \input{probe}
 \clearpage
 \input{certificates}
+\clearpage
+\input{verification}
 \clearpage
 \section*{Use of generative AI}
 \addcontentsline{toc}{section}{Use of generative AI}

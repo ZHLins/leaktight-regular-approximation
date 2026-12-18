@@ -105,9 +105,12 @@ bound in~\eqref{eq:probe-cost}.
 
 \subsection{Short words at every sufficiently large scale}
 
-We need a word whose repetitions distinguish
-widely separated counts and whose length permits all these repetitions
-within the given horizon.
+To force the recorder to count, encode a one by a word $w$ and a
+zero by an equally long idle interval. The clock then reveals nothing
+about the count. We need repetitions of $w$ to separate distant counts
+while still fitting inside the horizon. A leak produces eigenvalues
+close to 1. The main task is to find one at the right distance from 1
+for \emph{each} large horizon.
 
 \begin{lemma}\label{lem:probe-levels}
 Fix an expression of stabilization depth $h$ for a leak witness.

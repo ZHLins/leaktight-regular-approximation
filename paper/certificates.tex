@@ -1,13 +1,82 @@
-\section{Sharper bounds for the binary table}\label{sec:certificates}
+\section{A fixed threshold and its finite certificates}\label{sec:certificates}
 
-This appendix completes Theorem~\ref{thm:cost}. The numerical inputs
-are integer vectors. Each is checked by a one-step inequality on the
-whole interval. The induction using that inequality applies to words
-of arbitrary length. Table~\ref{tab:grids} identifies the data in
-\textsf{lean/data}. The script \textsf{code/verify\_bounds.py} checks
-the same inequalities independently.
+We now specialize to \eqref{eq:binary}. In the coordinate $p=c+hz$
+of \eqref{eq:three}, the point 17 corresponds to the fixed cut
+\[
+ x_*=c+17h=\frac{30165}{92416},\qquad
+ c=\frac{453}{1444},\qquad h=\frac{69}{92416}.
+\]
+Write $S^{(3)}$ for the separator cost when the three complete blocks
+$BAA,ABA,AAB$ are the input letters. Without a superscript, $S$ still
+refers to arbitrary words over $A,B$.
 
-\subsection{An upper bound from active inverse branches}
+\begin{theorem}[A fixed cut on two alphabets]\label{thm:fixed-cut}
+For every initial probability $u$, as $y$ tends to zero,
+\[
+ S^{(3)}_{u,x_*}(y)=\Theta(y^{-\log_3 2}),\qquad
+ S_{u,x_*}(y)=\Omega(y^{-\log_{81}(1899/100)}),\qquad
+ \sup_x S_{u,x}(y)=O(y^{-11/13}).
+\]
+\end{theorem}
+
+The first claim uses a finite construction and an induction.
+The binary estimates use one-step inequalities on intervals.
+Their exponents, approximately $0.669916$ and $0.846154$, leave
+the precise binary growth rate undetermined.
+
+\subsection{Why one fixed point suffices for the three blocks}
+
+The upper bound follows from Lemma~\ref{lem:inverse} with $m=2,q=3$.
+For the lower bound we need $N_n(17)$ of order at least $2^n$.
+We first find a family of points whose inverse images keep
+multiplying, then show that 17 reaches this family.
+
+\keyphrase{Growth at every depth}
+Instead of following a single point, group together points with the
+same fractional part. For $0\le f<1$ we claim
+\begin{equation}\label{eq:fiber}
+             \sum_{k=0}^{34} N_n(f+k)\ge 2^n .
+\end{equation}
+At depth zero the point $f+1$ suffices. Put $r=\lfloor3f\rfloor$
+and $f_e=(3f-r+e)/2$ for $e=0,1$. For each integer $0\le l<35$
+choose the unique digit $d$ congruent to $r-2l-e$ modulo 3.
+Then $G_d(f_e+l)=f+k$ with $3k=2l+e+d-r$. The image lies in
+$[0,35)$ and $0\le k<35$. The pair $(k,d)$ recovers $2l+e$.
+Thus both new groups contribute disjoint terms to the sum at the next
+depth, proving \eqref{eq:fiber}.
+
+\keyphrase{Reaching a full group}
+Only this step depends on the choice of 17. To check it by hand,
+keep a phase $f$ and a set of allowed integer parts. Start with
+$f=0$ and $\{17\}$. For a bit $e$, use the formula above to compute
+the unique parent $k$ of each candidate $l\in\{0,\ldots,34\}$. Keep
+$l$ precisely when $k$ was allowed, then replace $f$ by $f_e$.
+The successive bits $1011001010111010$ give phase $31645/65536$
+with all 35 integer parts allowed. Equivalently, the supplied words
+$v_l$ of length 16 satisfy
+\[
+         31645+65536l+C_{v_l}=3^{16}\cdot17
+              \qquad(0\le l<35).
+\]
+This is a finite check using the recurrence in Lemma~\ref{lem:codes}.
+
+The words $v_l$ are distinct. Appending $v_l$ to each word counted
+at its preimage and using \eqref{eq:fiber} gives
+\[
+ N_{n+16}(17)\ \ge\ \sum_{l=0}^{34}N_n(31645/65536+l)
+                   \ \ge\ 2^n .
+\]
+Lemma~\ref{lem:inverse} gives the matching lower bound. It also
+applies to the original binary alphabet.
+
+\subsection{Upper bound by discarding inactive branches}
+
+Proposition~\ref{prop:pressure} charges for all suffixes above a
+slope cutoff. Many make a constant decision because the midpoint
+lies outside their image. We can charge only for suffixes that have
+an inverse image of the midpoint. To do so, assign each point a
+budget $W(x)$ that pays one unit for the point itself and enough
+for all of its inverse branches, with weights given by their slopes.
 
 Let $I=[0,1]$. For a system as in Lemma~\ref{lem:protect} and $t>0$
 write
@@ -29,7 +98,7 @@ $O(y^{-t/(1+t)})$ bound.
 
 For \eqref{eq:binary} take $t=11/2$ and $K=16384$. The cell index
 is $\lfloor Kx\rfloor$, so 1 has its own index $K$. Append $U_K=1$
-to the vector in \textsf{binary.txt} and use $W(x)=U_{\lfloor Kx\rfloor}$.
+to the first vector of Table~\ref{tab:grids} and use $W(x)=U_{\lfloor Kx\rfloor}$.
 For a map $(px+d)/q$ the inverse cell range at index $j$ is bounded by
 \[
  \max\{0,\lfloor(qj-dK)/p\rfloor\}
@@ -61,7 +130,15 @@ $t/(1+t)>(s-1)/s\approx0.845323$. This restriction applies to
 the uniform weight estimate. It gives no lower bound for arbitrary
 separators.
 
-\subsection{Lower bounds from inverse images}
+\subsection{Lower bound from a larger family of blocks}
+
+The three-block alphabet omits possible suffixes. A larger family
+with a common slope gives more ways to distinguish prefix states.
+We need three properties of the family. Its digits must be distinct
+modulo the denominator, its images must cover an interval, and
+inversion must branch often enough at the chosen cut. The first two
+are properties of the letters. A lower inequality on the interval will
+give the third for all lengths.
 
 Use the coordinate $v=2(p-1/4)$, in which $A,B$ act by
 $16v/19$ and $(361v+23)/384$. Each word with seven $A$'s and four
@@ -71,8 +148,7 @@ $B$'s acts by $19v/81+C/D$, where $D=19^7\cdot384^4$. Set
        d=(C-C_0)/69 .
 \]
 Choose one word for each residue of $d$ modulo 81.
-The 81 explicit words and their digits are supplied in
-\textsf{Threshold.lean}. Direct evaluation checks their action,
+The supplied words can be checked directly for their action,
 integrality and the distinct residues. Only these properties and the
 covering condition below matter for the proof.
 
@@ -85,8 +161,9 @@ The point $x_*$ corresponds to $z_*=7214641061036032/31$.
 For either block system of Lemma~\ref{lem:inverse}, divide $[0,H)$
 into $K$ cells of width $H/K$. Extend a nonnegative vector $w$ by
 zero outside the interval and use $w(z)=w_{\lfloor Kz/H\rfloor}$
-inside. Require $w_0=0$. Let $Lw$ at a cell be the sum over digits
-of the minimum of $w$ on the inverse cell. A branch may be discarded
+inside. Require $w_0=0$. We want a lower bound valid at every point
+in a cell. For each digit take the minimum of $w$ on the inverse
+image of that cell and sum these minima to obtain $Lw$. A branch may be discarded
 if the inverse cell extends beyond the interval. More explicitly the
 inverse endpoints in cell units are
 \[
@@ -100,39 +177,29 @@ For all $z$ we obtain
           \le \sum_d w(G_d^{-1}(z))
 \]
 whenever the first inequality passes the finite check, extending $Lw$
-by zero as well. Since $w\le\|w\|_\infty {\bf1}_{(0,H]}$, induction
-gives $N_n(z)\ge\gamma^n w(z)/\|w\|_\infty$ for a nonzero vector.
+by zero as well. At depth zero,
+$w\le\|w\|_\infty {\bf1}_{(0,H]}=\|w\|_\infty N_0$.
+Applying the inverse-image recurrence from Section~\ref{sec:states}
+preserves inequalities and contributes a factor of $\gamma$ at each
+step. Thus $N_n(z)\ge\gamma^n w(z)/\|w\|_\infty$ for a nonzero vector.
 
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lrl l@{}}
-\toprule
-File & Cells & System & Verified condition\\
-\midrule
-\textsf{binary.txt} & 16,384 & Two letters & \eqref{eq:super}, $t=11/2$\\
-\textsf{blocks.txt} & 32,768 & 81 blocks & $100Lw\ge1899w$\\
-\textsf{interval.txt} & 8,960 & Three blocks & $2000Lw\ge3999w$\\
-\bottomrule
-\end{tabular}
-\caption{Integer certificates. The first row has an additional singleton at 1.}
-\label{tab:grids}
-\end{table}
+For the 81 blocks the second vector in Table~\ref{tab:grids} satisfies
+this inequality with $\gamma=1899/100$ and has a positive entry at
+index 17223, containing $z_*$. Lemma~\ref{lem:inverse} gives the
+binary lower bound, completing Theorem~\ref{thm:fixed-cut}.
+With these 81 blocks as the entire alphabet the lower and upper
+exponents are $\log_{81}(1899/100)$ and $\log_{81}19$.
+Since $\log_3 2<2/3<\log_{81}(1899/100)$, allowing arbitrary binary
+inputs costs strictly more in asymptotic order than restricting them
+to the three complete blocks.
 
-For the 81 blocks the entry at index 17223, containing $z_*$,
-is positive. Lemma~\ref{lem:inverse} gives the claimed binary lower
-bound, completing Theorem~\ref{thm:cost}. With these 81 blocks as the
-entire input alphabet, the lower and upper exponents are
-$\log_{81}(1899/100)$ and $\log_{81}19$, respectively.
-In particular $\log_3 2<2/3<\log_{81}(1899/100)$, so restricting
-the input to the three blocks in \eqref{eq:three} strictly decreases
-the growth rate at the same threshold.
+\subsection{What changes with the threshold?}
 
-\keyphrase{Dependence on the cut}
-For \eqref{eq:three}, the last certificate is positive on every cell
-meeting $[10,24]$. This gives a lower exponent $\log_3(3999/2000)$
+For \eqref{eq:three}, the last vector in Table~\ref{tab:grids}
+is positive on every cell meeting $[10,24]$. This gives a lower exponent $\log_3(3999/2000)$
 there. Every $z\in(0,35)$ can be brought into $[10,24]$ by repeatedly
-inverting digit 0 below 10 or digit 35 above 24. Below 10 each step multiplies $z$ by $3/2$, and above 24 it
+inverting digit 0 below 10 or digit 35 above 24. Below 10 each
+step multiplies $z$ by $3/2$, and above 24 it
 multiplies $35-z$ by $3/2$. Neither step skips the target interval.
 More generally, for a fixed suffix $v$ we have
 $S_{u,F_v(x)}(y)\ge S_{u,x}(y/\lambda_v)$ by changing the accepting

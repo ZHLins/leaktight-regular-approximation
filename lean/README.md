@@ -52,6 +52,8 @@ The leak bridge relates numerical idempotence of a limit matrix to idempotence o
 
 ## Observation costs
 
+[Section 6](../paper/states.tex) proves the strict differences in cost analytically. [Theorem C.1](../paper/certificates.tex) gives the fixed-cut results. [Appendix D](../paper/verification.tex) maps the paper to the proof and data files.
+
 The state bounds are expressed by upper and lower estimates with explicit quantifiers over machines, accuracies and words. A two-state product is represented by its action at initial probabilities 0 and 1. The matrix estimate uses the sum of the two absolute errors in each row. The threshold predicate allows either answer on the open gap.
 
 | Statement | Entry points |
