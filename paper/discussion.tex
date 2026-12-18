@@ -10,7 +10,11 @@ is at most
               1+\sum_{m=1}^D a^m b^{m-1}.
 \]
 This counts descriptions before determinization. It gives no matching
-state lower bound. One quantitative question is how much the exponent
+state lower bound for general leaktight tables. Even for the specific
+binary table in Section~\ref{sec:states} the optimal exponent of
+$S_{u,x_*}(y)$ remains undetermined. Its proved lower and upper
+exponents are approximately $0.669916$ and $0.846154$.
+A separate question is how much the exponent
 in \eqref{eq:short} can be reduced by using information beyond the
 height of the decomposition. The example in Appendix~\ref{sec:height}
 separates these two measures even for permutation matrices.
@@ -39,6 +43,17 @@ single-start case of Corollary~\ref{cor:csl}. Both use numerical
 idempotence of the limit. Table~\ref{tab:formal} lists further
 declarations. The recorded checks used the Lean~4.36 WebAssembly
 runtime with Mathlib and strict elaboration settings.
+
+The files \textsf{BinaryAccuracy.lean}, \textsf{Threshold.lean} and
+\textsf{PressureBarrier.lean} treat Section~\ref{sec:states} and
+Appendix~\ref{sec:certificates}. Each two-state matrix is represented
+by its action on the two initial probabilities 0 and 1.
+The matching matrix, scalar and three-block bounds use only the
+standard Lean axioms. Three finite integer checks for the sharper
+estimates use \textsf{native\_decide} and thus also rely on compiled
+evaluation. The companion checker reports these dependencies separately.
+The analytic distinction between all three costs is independent of those
+checks.
 
 \begin{table}[ht]
 \centering

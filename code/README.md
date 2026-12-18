@@ -73,3 +73,32 @@ python code/compare_example.py
 ```
 
 The verifier reconstructs the selected certificate and traverses all reachable pairs of certificate and machine states. It allows state renumbering. Synthesis and verification share code. The [tests](test_construct.py) separately multiply matrices along finite words, exercise both threshold boundaries, check leaking and budget-limited cases, and reject altered certificates. The [Lean example](../lean/Example.lean) proves the guarantees for the concrete 11-state table. The general Python implementation has not been formally verified.
+
+## A single threshold on the binary table
+
+[threshold.py](threshold.py) implements Lemma 6.3 for the table of Theorem 6.1. The probability updates are $A(p)=(64p+3)/76$ and $B(p)=(1444p+69)/1536$. This table is separate from the small matrix example above.
+
+```sh
+python code/threshold.py --x 30165/92416 --gap 1/32 --initial 0 -o rounding.json --dfa separator.json
+python code/threshold.py --verify rounding.json --dfa separator.json
+python code/test_threshold.py
+```
+
+These are the default parameters. For other rational inputs, supply the same `--x`, `--gap` and `--initial` when verifying. The initial probability must be in $[0,1]$ and the gap must be positive. A run must reject at or below $x$ and accept at or above $x+y$ for gap $y$. Either answer is allowed between these endpoints.
+
+* `rounding.json` records the initial probability, threshold and gap, a rational score at each reachable state and the corresponding transitions and decisions.
+* `separator.json` contains only the DFA. Start at `start`. On letter `A` or `B`, follow column 0 or 1 of `next`. At the end, read the Boolean in `accept` at the current state. All indices start at zero.
+
+For the defaults the constructor finds 422 reachable scores. Partition refinement gives 395 states for the language chosen by this construction. Another choice of decisions inside the gap could use fewer states.
+
+The constructor rounds down using a uniform grid augmented with inverse images of the midpoint. For $0<y\le1$ it rounds the slope cutoff $y^{2/13}$ upwards within a factor of $9/8$ using rational comparisons. It stops an inverse branch outside the probability interval or at the cutoff. Small gaps can still require many states.
+
+The verifier checks the initial projection and every transition for downward rounding, a bounded deficit and preservation of every protected comparison. Lemma 6.3 extends those local conditions to arbitrary words. The verifier also traverses the reachable product with the exported DFA to check that both machines make identical decisions. The verifier and constructor share the cut computation.
+
+### Checking the quantitative bounds
+
+```sh
+python code/verify_bounds.py
+```
+
+[verify_bounds.py](verify_bounds.py) reads the explicit paths and block words from [Threshold.lean](../lean/Threshold.lean) and the three integer vectors from [lean/data](../lean/data). It checks the affine identities, residues, coverage, positive entries at the specified cuts, and upper and lower inequalities of [Appendix C](../paper/certificates.tex). The verification uses exact arithmetic and requires no search for witnesses or Lean installation. The induction over all word lengths is proved in the paper and in Lean. The Python programs themselves have no end-to-end formal verification.

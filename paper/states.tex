@@ -1,0 +1,247 @@
+\section{The cost of three kinds of observation}\label{sec:states}
+
+How many states does regular approximation require? We compare three
+requests on a single fixed transition table. Write $M(\ep)$ for the
+least number of states in \eqref{eq:uniform}, and $V_u(\ep)$ for the
+corresponding minimum with scalar readout and uniform absolute error
+strictly below $\ep$. Here $u$ is the initial probability of state~1
+and that state alone accepts. Write $S_{u,x}(y)$ for the least number
+of DFA states in \eqref{eq:gap}. We count reachable states, including
+the initial one. Readouts may be arbitrary real numbers or matrices.
+
+For two states it suffices to specify how each letter updates the
+probability $p$ of state~1. The two rows of the letter matrix have
+first coordinates $F(1)$ and $F(0)$. Consider the letters
+\begin{equation}\label{eq:binary}
+ F_A(p)=ap+(1-a)/4,\qquad F_B(p)=bp+3(1-b)/4,
+ \qquad a=\frac{16}{19},\quad b=\frac{361}{384}.
+\end{equation}
+Both matrices are strictly positive. The last letter bounds every
+entry of every nonempty product away from zero, so the table is
+leaktight. The translations of $F_{AB}$ and $F_{BA}$ differ by
+$(1-a)(1-b)/2$. We use $F_{vw}=F_w\circ F_v$ throughout.
+
+\begin{theorem}[Three observation costs]\label{thm:cost}
+For the table \eqref{eq:binary}, every $u\in[0,1]$ and
+$x_* = 30165/92416$, as $\ep\downarrow0$,
+\begin{align*}
+ M(\ep)&=\Theta\bigl(\ep^{-1}\log^2(1/\ep)\bigr),&
+ V_u(\ep)&=\Theta(\ep^{-1}),\\
+ S_{u,x_*}(\ep)&=\Omega\bigl(\ep^{-\log_{81}(1899/100)}\bigr),&
+ S_{u,x}(\ep)&=O\bigl(\ep^{-11/13}\bigr).
+\end{align*}
+The last bound is uniform in $u,x$. If the input alphabet consists
+of the three complete blocks $BAA,ABA,AAB$, the separator at $x_*$
+has state complexity $\Theta(\ep^{-\log_3 2})$.
+\end{theorem}
+
+In particular, a single threshold costs $o(V_u(\ep))$ states at gap
+$\ep$, and $V_u(\ep)=o(M(\ep))$. The table, the initial distribution and the
+accepting set can all
+be fixed before choosing the accuracy.
+Rabin's two-state construction \cite[Theorem~4]{Rabin} varies an
+isolated cut-point and requires exact recognition. Here the lower
+threshold stays fixed, and the separator is free on the entire open
+gap. We first prove both separations and the sharp three-block result
+analytically. Appendix~\ref{sec:certificates} gives the two stronger
+numerical exponents in the theorem.
+
+\subsection{The two factors in the matrix bound}
+
+The slope $\lambda_w$ of $F_w$ is the difference of its values at
+1 and 0. It measures how much of the initial distribution survives.
+To see what can vary at a fixed slope, set
+\[
+ c=\frac{453}{1444},\qquad h=\frac{69}{92416},\qquad p=c+hz .
+\]
+In this coordinate the three blocks $BAA,ABA,AAB$ act, respectively, by
+\begin{equation}\label{eq:three}
+             G_d(z)=(2z+d)/3,\qquad d=0,16,35 .
+\end{equation}
+These formulas follow by substitution in \eqref{eq:binary}. In particular
+$c+17h=x_*$.
+
+\begin{lemma}[Integer codes]\label{lem:codes}
+Let $1<m<q$ be coprime integers. Use a finite set of nonnegative
+integer digits, distinct modulo $q$, with maps $G_d(z)=(mz+d)/q$.
+A length-$n$ word $v$ acts by
+\[
+        G_v(z)=(m^n z+C_v)/q^n,\qquad
+        C_{dv}=m^{|v|}d+qC_v,\quad C_\emp=0.
+\]
+At a fixed length the integers $C_v$ are distinct.
+\end{lemma}
+\begin{proof}
+The recurrence follows by composition. Reduction modulo $q$ determines
+the first digit since $m$ is invertible there. Subtract its contribution,
+divide by $q$ and repeat.
+\end{proof}
+
+\keyphrase{Lower bounds}
+The three digits in \eqref{eq:three} are distinct modulo~3. For any
+fixed starting probability, the $3^n$ block words therefore give
+scalar values separated by at least $h/3^n$. They require $3^n$ states
+at accuracy $\ep_n=h/(4\cdot3^n)$.
+
+For matrices, prepend $A^i(BAA)^j$ with $0\le i,j\le k=\lfloor n/6\rfloor$.
+The prefix slopes are $a^i(2/3)^j$. The exponent of 3 in the reduced
+denominator determines $j$, and then the slope determines $i$.
+All denominators divide $57^k$. After appending any $n$ blocks,
+two different prefix slopes remain separated by at least
+\[
+              (2/3)^n57^{-k}\ \ge\ 3^{-n}.
+\]
+Products with a common prefix are distinguished by the scalar argument.
+If two words reach the same state of a matrix estimator, each first
+coordinate of their rows differs by less than $2\ep_n$, so their
+slopes differ by less than $4\ep_n$. This proves the lower bound
+$(k+1)^2 3^n$. Since consecutive accuracies differ by a factor of
+three, monotonicity gives both lower bounds for all small accuracies.
+
+\keyphrase{Upper bounds}
+Round down on a grid in $[0,1]$ of mesh at most $\ep/160$, initially
+and after every letter. The error is at most $\ep/8$ at every step,
+since both slopes are at most $19/20$. This proves the scalar bound.
+For a matrix, track the scalar starting at zero and additionally
+store the two letter counts until length $N$, where $b^N\le\ep/8$
+and $N=O(\log(1/\ep))$. Before this cutoff the counts determine the
+slope exactly. At and after the cutoff use slope zero. The estimated
+values at 0 and 1 then have errors at most $\ep/4$. Completing each
+row by its complementary coordinate gives row error at most $\ep/2$.
+The counts require $O(N^2)$ possibilities, giving the matrix bound.
+
+Two letters are necessary for this growth among two-state tables.
+For a single letter with slope $r$, the cases $r=0,\pm1$ have at
+most two distinct powers including the identity. If $0<|r|<1$,
+storing the length up to $N$ and then using the matrix at $N$ costs
+$N+1$ states with error at most $2|r|^N$. Conversely the slopes of
+the first $N+1$ powers differ pairwise by at least
+$(1-|r|)|r|^N$. Taking $N$ proportional to $\log(1/\ep)$ with
+suitable constants gives matching logarithmic bounds.
+
+\subsection{Protecting the decisions made by short suffixes}
+
+Consider a finite family $F_d(p)=r_dp+t_d$ mapping $[0,1]$ into
+itself, where $0<r_d\le\rho<1$. Let $\lambda_v$ denote the product
+of the slopes in $v$ and put $\tau=x+y/2$. A suffix can change a
+decision near $\tau$ only if it has a preimage of $\tau$.
+
+\begin{lemma}[Protected cuts]\label{lem:protect}
+For $y>0$ and $0<\theta\le1$, let $D\subseteq[0,1]$ contain each $F_v^{-1}(\tau)\in[0,1]$
+with $\lambda_v>\theta$. A separator exists with at most
+\[
+                  |D|+1+\frac{2\theta}{(1-\rho)y}
+\]
+states when $D$ is finite.
+\end{lemma}
+\begin{proof}
+Add the multiples of $\delta=(1-\rho)y/(2\theta)$ in $[0,1]$,
+including zero. Round down to the greatest available point, initially
+and after each update. Denote this projection by $R$. The stored
+value never exceeds the true one, and its deficit is at most
+$E=\delta/(1-\rho)$ by induction. Accept at stored value at least
+$\tau$. For each protected suffix $v$,
+\[
+                 F_v(R(p))\ge\tau\ \Longleftrightarrow\ F_v(p)\ge\tau .
+\]
+Indeed its inverse cut is a grid point, or the comparison is constant.
+
+If a suffix (possibly empty) has slope at most $\theta$, take the shortest such suffix
+$v$. Remove the roundings made while reading $v$, starting with the
+last. At each removal the remaining suffix is proper and hence
+protected, so the decision is unchanged. The deficit left at the end
+is at most $\lambda_v E\le y/2$. If no such suffix exists, remove
+all roundings, including the initial one. Thus a value at least
+$x+y$ is accepted even at equality. A value at most $x$ is rejected
+by downward rounding. The ordinary grid contributes at most
+$1+1/\delta$ points.
+\end{proof}
+
+For the binary table, \textsf{code/threshold.py} implements this
+construction using exact rational arithmetic. It builds the cut set
+by inverting letters, stopping a branch as soon as it leaves $[0,1]$
+or its slope falls to $\theta$ or below.
+
+\begin{proposition}\label{prop:pressure}
+For at least two letters let $s>0$ solve $\sum_d r_d^s=1$.
+Uniformly in $x,u$, $S_{u,x}(y)=O(y^{-s/(1+s)})$.
+\end{proposition}
+\begin{proof}
+The sum is continuous and strictly decreasing from the alphabet size
+to zero. Starting with the empty suffix, prepend letters until the
+slope first becomes at most $\theta$. The tree is finite since
+$\rho<1$. The weights $\lambda_v^s$ sum to one on its leaves, each
+of which has weight at least $(\theta\min_d r_d)^s$. The number of
+internal nodes is at most the number of leaves. Apply
+Lemma~\ref{lem:protect} with $\theta=y^{1/(1+s)}$ for $0<y\le1$.
+\end{proof}
+
+\subsection{Inverse images and a sharp three-block bound}
+
+In the setting of Lemma~\ref{lem:codes} suppose the probability
+coordinate is $p=c+hz$, $h>0$. For the upper bound the letters
+must preserve the probability interval $[0,1]$. For the lower bound
+suppose also that the images of $[0,H]$ in the $z$ coordinate cover
+$[0,H]$ and lie in it, with $H>0$. For a fixed $t$ write
+\[
+ N_n(t)=\#\{v:|v|=n,\ 0<G_v^{-1}(t)\le H\}.
+\]
+
+\begin{lemma}\label{lem:inverse}
+With complete blocks as letters the upper bound is
+$O(y^{-\log_q m})$, uniformly over thresholds.
+If $N_n(t)\ge C\gamma^n$ for all sufficiently large $n$ with
+$C>0$, $\gamma>1$, the threshold $c+ht$ requires
+$\Omega(y^{-\log_q\gamma})$ states. The lower bound also holds on
+the underlying letters.
+\end{lemma}
+\begin{proof}
+At depth $n$ the distinct inverse cuts $(q^n t-C_v)/m^n$ are at
+least $m^{-n}$ apart. Only $O(m^n)$ fit in the bounded interval
+corresponding to probabilities in $[0,1]$. Take
+$k=\lceil\log_q(1/y)\rceil$ and $\theta=(m/q)^k$.
+Summing over $n<k$ in Lemma~\ref{lem:protect} costs $O(m^k)$,
+as does the ordinary grid.
+
+For any fixed initial point, reachable values are dense in $[0,H]$
+in the following sense. Invert a target $n$ times within the interval,
+then replace the last preimage by the initial point. The final error
+is bounded by a constant times $(m/q)^n$, even if the initial point
+lies outside the interval. For each counted cut $z_i$, choose a
+prefix whose value lies in
+$(\max(0,z_i-1/(2m^n)),z_i)$. For $z_i<z_j$, the suffix of $z_i$
+takes the first prefix below threshold and the second above it by at
+least $h/(2q^n)$ in probability. The two states must differ.
+This proves the bound at gaps $h/(2q^n)$, and hence at all sufficiently
+small gaps. A DFA on the underlying letters can process each complete
+block as one transition without adding states.
+\end{proof}
+
+For \eqref{eq:three} use $H=35$. The images cover $[0,35]$ and
+$x_*$ corresponds to $t=17$. To prove the matching lower bound,
+consider the 35 points $f+k$ with $0\le f<1$ and $0\le k<35$ an
+integer. We claim
+\begin{equation}\label{eq:fiber}
+             \sum_{k=0}^{34} N_n(f+k)\ge 2^n .
+\end{equation}
+At depth zero the point $f+1$ suffices. Put $r=\lfloor3f\rfloor$
+and $f_e=(3f-r+e)/2$ for $e=0,1$. For each integer $0\le l<35$
+choose the unique digit $d$ congruent to $r-2l-e$ modulo 3.
+Then $G_d(f_e+l)=f+k$ with $3k=2l+e+d-r$. The image lies in
+$[0,35)$ and $0\le k<35$. The pair $(k,d)$ recovers $2l+e$.
+Thus both new groups contribute disjoint terms to the sum at the next
+depth, proving \eqref{eq:fiber}.
+
+To reach one entire group from the single threshold 17, start at
+$f=0$ with allowed integer parts $\{17\}$. For each successive bit
+of $1011001010111010$, replace $f$ by $f_e$ and retain each $l$
+whose $k$ above was allowed. The resulting phase is $31645/65536$
+and all 35 integer parts survive. Equivalently, for each $l$ the
+companion file supplies a word $v_l$ of length 16 satisfying
+\[
+         31645+65536l+C_{v_l}=3^{16}\cdot17 .
+\]
+The words for distinct $l$ differ. Consequently $N_{n+16}(17)\ge2^n$,
+and Lemma~\ref{lem:inverse} gives the sharp three-block bound.
+Even without further numerical estimates this proves polynomial growth
+at a fixed threshold on the original alphabet.

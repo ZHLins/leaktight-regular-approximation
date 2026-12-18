@@ -17,3 +17,6 @@ __pycache__/
 /patterns.json
 .DS_Store
 Thumbs.db
+
+/rounding.json
+/separator.json

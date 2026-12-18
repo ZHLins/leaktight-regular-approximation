@@ -1,0 +1,151 @@
+\section{Sharper bounds for the binary table}\label{sec:certificates}
+
+This appendix completes Theorem~\ref{thm:cost}. The numerical inputs
+are integer vectors. Each is checked by a one-step inequality on the
+whole interval. The induction using that inequality applies to words
+of arbitrary length. Table~\ref{tab:grids} identifies the data in
+\textsf{lean/data}. The script \textsf{code/verify\_bounds.py} checks
+the same inequalities independently.
+
+\subsection{An upper bound from active inverse branches}
+
+Let $I=[0,1]$. For a system as in Lemma~\ref{lem:protect} and $t>0$
+write
+\[
+ (\mathcal T_t f)(x)=
+ \sum_{d:\,x\in F_d(I)} r_d^t f(F_d^{-1}(x)).
+\]
+Each inverse path contributes the weight $\lambda_v^t$.
+Suppose $W$ is a bounded nonnegative function on $I$ with
+\begin{equation}\label{eq:super}
+                   1+\mathcal T_t W\le W.
+\end{equation}
+Iteration shows that the total weight of all inverse paths from any
+one point, including the empty path, is at most $\sup_I W$. Thus
+at most $(\sup_I W)\theta^{-t}$ active paths have slope above
+$\theta$. For $\tau$ outside $I$ no cuts are needed. Taking
+$\theta=y^{1/(1+t)}$ in Lemma~\ref{lem:protect} gives a uniform
+$O(y^{-t/(1+t)})$ bound.
+
+For \eqref{eq:binary} take $t=11/2$ and $K=16384$. The cell index
+is $\lfloor Kx\rfloor$, so 1 has its own index $K$. Append $U_K=1$
+to the vector in \textsf{binary.txt} and use $W(x)=U_{\lfloor Kx\rfloor}$.
+For a map $(px+d)/q$ the inverse cell range at index $j$ is bounded by
+\[
+ \max\{0,\lfloor(qj-dK)/p\rfloor\}
+ \ \le i\le\
+ \min\{K,\lfloor(q(j+1)-dK)/p\rfloor\}.
+\]
+Use the maximum of $U_i$ on this range, or zero on an empty range.
+Denote the two maxima for $(p,q,d)=(64,76,3)$ and $(1444,1536,69)$
+by $A_j,B_j$. The checked inequalities are
+\[
+   10^9+388611009 A_j+711980135 B_j\le 10^9 U_j,
+   \qquad 0\le U_j\le10^{14}.
+\]
+Squaring verifies that the two coefficients divided by $10^9$
+dominate $a^{11/2}, b^{11/2}$, respectively. This proves
+\eqref{eq:super} and gives $11/13$.
+
+\keyphrase{A limitation of the method}
+If $\mathcal T_t^L{\bf1}\le\kappa{\bf1}$ with $L\ge1$ and $\kappa<1$,
+then $(1-\kappa)^{-1}\sum_{j<L}\mathcal T_t^j{\bf1}$ satisfies
+\eqref{eq:super}. For the binary table a change of variables gives
+\[
+      \int_I \mathcal T_t f=(a^{t+1}+b^{t+1})\int_I f .
+\]
+The finite-depth condition therefore requires $a^{t+1}+b^{t+1}<1$.
+The same follows from \eqref{eq:super} for integrable $W$.
+Writing $a^s+b^s=1$, this forces
+$t/(1+t)>(s-1)/s\approx0.845323$. This restriction applies to
+the uniform weight estimate. It gives no lower bound for arbitrary
+separators.
+
+\subsection{Lower bounds from inverse images}
+
+Use the coordinate $v=2(p-1/4)$, in which $A,B$ act by
+$16v/19$ and $(361v+23)/384$. Each word with seven $A$'s and four
+$B$'s acts by $19v/81+C/D$, where $D=19^7\cdot384^4$. Set
+\[
+       C_0=1277674627656581120,\qquad
+       d=(C-C_0)/69 .
+\]
+Choose one word for each residue of $d$ modulo 81.
+The 81 explicit words and their digits are supplied in
+\textsf{Threshold.lean}. Direct evaluation checks their action,
+integrality and the distinct residues. Only these properties and the
+covering condition below matter for the proof.
+
+Put $v=81C_0/(62D)+(81\cdot69/D)z$. The block maps become
+$G_d(z)=(19z+d)/81$. With $D_*=\max d=27452198749419776$,
+the images of $[0,H]$, $H=D_*/62$, cover that interval. Indeed the
+extreme digits are $0,D_*$ and each consecutive gap is at most $19H$.
+The point $x_*$ corresponds to $z_*=7214641061036032/31$.
+
+For either block system of Lemma~\ref{lem:inverse}, divide $[0,H)$
+into $K$ cells of width $H/K$. Extend a nonnegative vector $w$ by
+zero outside the interval and use $w(z)=w_{\lfloor Kz/H\rfloor}$
+inside. Require $w_0=0$. Let $Lw$ at a cell be the sum over digits
+of the minimum of $w$ on the inverse cell. A branch may be discarded
+if the inverse cell extends beyond the interval. More explicitly the
+inverse endpoints in cell units are
+\[
+                 l=(qj-Kd/H)/m,\qquad r=(q(j+1)-Kd/H)/m .
+\]
+For $0\le l<r\le K$ take indices $\lfloor l\rfloor$ to
+$\lceil r\rceil-1$ inclusive. These bounds use half-open cells.
+For all $z$ we obtain
+\[
+       \gamma w(z)\le (Lw)(z)
+          \le \sum_d w(G_d^{-1}(z))
+\]
+whenever the first inequality passes the finite check, extending $Lw$
+by zero as well. Since $w\le\|w\|_\infty {\bf1}_{(0,H]}$, induction
+gives $N_n(z)\ge\gamma^n w(z)/\|w\|_\infty$ for a nonzero vector.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrl l@{}}
+\toprule
+File & Cells & System & Verified condition\\
+\midrule
+\textsf{binary.txt} & 16,384 & Two letters & \eqref{eq:super}, $t=11/2$\\
+\textsf{blocks.txt} & 32,768 & 81 blocks & $100Lw\ge1899w$\\
+\textsf{interval.txt} & 8,960 & Three blocks & $2000Lw\ge3999w$\\
+\bottomrule
+\end{tabular}
+\caption{Integer certificates. The first row has an additional singleton at 1.}
+\label{tab:grids}
+\end{table}
+
+For the 81 blocks the entry at index 17223, containing $z_*$,
+is positive. Lemma~\ref{lem:inverse} gives the claimed binary lower
+bound, completing Theorem~\ref{thm:cost}. With these 81 blocks as the
+entire input alphabet, the lower and upper exponents are
+$\log_{81}(1899/100)$ and $\log_{81}19$, respectively.
+In particular $\log_3 2<2/3<\log_{81}(1899/100)$, so restricting
+the input to the three blocks in \eqref{eq:three} strictly decreases
+the growth rate at the same threshold.
+
+\keyphrase{Dependence on the cut}
+For \eqref{eq:three}, the last certificate is positive on every cell
+meeting $[10,24]$. This gives a lower exponent $\log_3(3999/2000)$
+there. Every $z\in(0,35)$ can be brought into $[10,24]$ by repeatedly
+inverting digit 0 below 10 or digit 35 above 24. Below 10 each step multiplies $z$ by $3/2$, and above 24 it
+multiplies $35-z$ by $3/2$. Neither step skips the target interval.
+More generally, for a fixed suffix $v$ we have
+$S_{u,F_v(x)}(y)\ge S_{u,x}(y/\lambda_v)$ by changing the accepting
+states to those that accept after reading $v$. Thus the interval bound
+holds for every fixed $x\in(453/1444,87/256)$. Its images under binary
+words form a dense open subset of $(1/4,3/4)$, since the images of
+$[1/4,3/4]$ under $A,B$ cover it and the maps contract. In particular
+the images of $x_*$ alone are dense there and retain the stronger
+lower exponent.
+
+For $u=0$ and $x\notin(1/4,3/4)$ a fixed finite machine recognizes
+$F_w(0)>x$ exactly. At $x\ge3/4$ it always rejects. Below $1/4$
+all sufficiently long words qualify, since
+$F_w(0)\ge1/4-b^{|w|}$. At $x=1/4$, after a fixed length the next
+$B$ always sends the value strictly above the cut, while $A$ preserves
+the answer. It suffices to remember the short prefix and then one bit.

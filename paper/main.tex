@@ -54,6 +54,11 @@ Our construction gives a finite cover by marked products of support
 languages. Each member has a common subsequence representative that preserves
 the support and approximates every row. The length bound is polynomial
 in the logarithm of the inverse accuracy for a fixed table.
+On one positive two-state binary table, approximating the whole
+matrix needs $\Theta(\ep^{-1}\log^2(1/\ep))$ states, estimating one
+acceptance probability needs $\Theta(\ep^{-1})$, and separating a
+single threshold at gap $\ep$ needs $O(\ep^{-11/13})$. At a fixed
+rational threshold we also prove a polynomial lower bound.
 \end{abstract}
 
 \input{intro}
@@ -61,14 +66,20 @@ in the logarithm of the inverse accuracy for a fixed table.
 \input{approximation}
 \input{spectral}
 \input{consequences}
+\input{states}
+\clearpage
 \input{discussion}
+\clearpage
 \appendix
 \input{height}
+\clearpage
 \input{tight}
 \clearpage
 \setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
 \setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
 \input{probe}
+\clearpage
+\input{certificates}
 \clearpage
 \section*{Use of generative AI}
 \addcontentsline{toc}{section}{Use of generative AI}

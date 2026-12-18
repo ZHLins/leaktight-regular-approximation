@@ -19,10 +19,36 @@ For any initial distribution and accepting set, the forward implication yields a
 | [Section 3](paper/approximation.tex) | A finite regular cover with common support-preserving subsequence representatives of polylogarithmic length in the inverse accuracy |
 | [Section 4](paper/spectral.tex) | Six equivalent conditions, including a uniform nonperipheral spectral gap, continuity of the factorial-power limit and tests observing only diagonal entries |
 | [Section 5](paper/consequences.tex) | Polynomial closure, star-free languages under an aperiodicity assumption, value bounds and profinite extension |
+| [Section 6](paper/states.tex) | State costs of estimating a matrix, estimating a probability and separating a threshold |
+| [Section 7](paper/discussion.tex) | Scope, remaining questions and verification |
 | [Appendix A](paper/height.tex) | A height bound for stabilization trees and a [sharp two-state example](paper/tight.tex) |
 | [Appendix B](paper/probe.tex) | Persistent memory for a single query with a specified failure budget |
+| [Appendix C](paper/certificates.tex) | Integer certificates for sharper threshold bounds and a limitation of the upper-bound method |
 
-## Run the example
+## Three observation costs on one binary table
+
+[Theorem 6.1](paper/states.tex) compares three questions on the same positive two-state table. The initial probability $u$ can be any fixed number in $[0,1]$. The table below uses the same error or gap $y$ throughout.
+
+| Requested output | State complexity as $y$ tends to zero |
+| --- | --- |
+| Whole matrix | $\Theta(y^{-1}\log^2(1/y))$ |
+| One acceptance probability | $\Theta(y^{-1})$ |
+| One threshold at $x_*=30165/92416$ | $\Omega(y^{-\log_{81}(1899/100)})$ and $O(y^{-11/13})$ |
+
+The last upper bound holds uniformly over thresholds. The optimal binary exponent at $x_*$ remains open in this analysis. With only the three complete blocks `BAA`, `ABA` and `AAB` as letters, the threshold cost at $x_*$ is exactly $\Theta(y^{-\log_3 2})$.
+
+To generate and check a threshold DFA and verify the integer certificates in [Appendix C](paper/certificates.tex), run the following from the repository root with Python 3.10 or later.
+
+```sh
+python code/threshold.py -o rounding.json --dfa separator.json
+python code/threshold.py --verify rounding.json --dfa separator.json
+python code/verify_bounds.py
+python code/test_threshold.py
+```
+
+The [separator](code/threshold.py) protects the comparisons that short suffixes can make. It works with rational numbers. The [certificate checks](code/verify_bounds.py) verify one-step inequalities that extend to arbitrary lengths by induction. The two strict separations between observation costs and the sharp three-block theorem hold independently of the three numerical certificates.
+
+## Run the matrix example
 
 From the repository root, using Python 3.10 or later with the standard library only, run
 
@@ -35,7 +61,7 @@ python code/compare_example.py
 
 The example has two noncommuting input matrices. The resulting 11-state machine has a maximum absolute row-sum error bound of $3/32$, below the requested $1/8$. The last command compares the bundled JSON data with the constants in [Example.lean](lean/Example.lean). That file proves the matrix and threshold guarantees for **all** words on these two letters.
 
-The [general formalization](lean/Paper.lean) treats real stochastic tables. The [constructor](code/construct.py) uses exact rational arithmetic and a separate search algorithm. The implementation itself has no end-to-end Lean verification.
+The [general formalization](lean/Paper.lean) treats real stochastic tables. The [constructor](code/construct.py) uses exact rational arithmetic and a separate search algorithm. The Python implementations have no end-to-end Lean verification. The [Lean guide](lean/README.md) lists the proof entry points and the three finite checks that rely on compiled evaluation.
 
 ## Use of generative AI
 
